@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/auth/auth.guards';
+import { authGuard, guestGuard, superadminGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'tabs/home' },
@@ -32,6 +32,11 @@ export const routes: Routes = [
     path: 'tabs',
     canActivate: [authGuard],
     loadChildren: () => import('./features/tabs/tabs.routes').then((m) => m.TABS_ROUTES),
+  },
+  {
+    path: 'admin',
+    canActivate: [superadminGuard],
+    loadComponent: () => import('./features/admin/admin.page').then((m) => m.AdminPage),
   },
   {
     path: 'challenges',

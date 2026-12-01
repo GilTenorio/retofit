@@ -20,3 +20,14 @@ export const guestGuard: CanActivateFn = async () => {
   if (auth.status() === 'unconfigured') return router.parseUrl('/setup');
   return auth.isSignedIn() ? router.parseUrl('/tabs/home') : true;
 };
+
+/** Solo superadministradores. La base de datos vuelve a validar el rol en cada función. */
+export const superadminGuard: CanActivateFn = async (_route, state) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  await auth.ready;
+  if (auth.status() === 'unconfigured') return router.parseUrl('/setup');
+  if (!auth.isSignedIn()) return router.createUrlTree(['/auth/login'], { queryParams: { returnUrl: state.url } });
+  await auth.ensureProfile();
+  return auth.profile()?.isSuperadmin ? true : router.parseUrl('/tabs/home');
+};

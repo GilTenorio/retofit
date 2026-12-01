@@ -62,6 +62,12 @@ export class AuthService {
     }
   }
 
+  /** Carga el perfil si todavía no llega (por ejemplo, justo después de iniciar sesión). */
+  async ensureProfile(): Promise<void> {
+    const id = this.user()?.id;
+    if (id && !this._profile()) await this.loadProfile(id);
+  }
+
   private async loadProfile(userId: string): Promise<void> {
     try {
       this._profile.set(await this.profiles.getMine(userId));

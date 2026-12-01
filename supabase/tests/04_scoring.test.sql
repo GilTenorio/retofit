@@ -96,7 +96,7 @@ select tests.assert_eq((select count(*) from public.user_achievements u join pub
   where u.user_id = '00000000-0000-0000-0000-0000000000b4' and a.code in ('first_step', 'week_completed', 'halfway')), 3,
   'Beto obtiene primer paso, semana completa y mitad del camino');
 select tests.assert_eq((select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-0000000000b4'
-  and type = 'achievement_unlocked'), 3, 'un aviso por insignia nueva, sin duplicados');
+  and type = 'achievement_unlocked'), 5, 'un aviso por insignia nueva (también racha de 7 y primer día), sin duplicados');
 
 -- Clasificación con privacidad
 begin;

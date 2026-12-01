@@ -8,7 +8,7 @@ import { IonInput } from '@ionic/angular/ion-input';
 import { IonInputPasswordToggle } from '@ionic/angular/ion-input-password-toggle';
 import { IonSpinner } from '@ionic/angular/ion-spinner';
 import { TranslatePipe } from '@ngx-translate/core';
-import { APP_ENV } from '../../core/config/app-config';
+import { APP_ENV, isNativeApp } from '../../core/config/app-config';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorToMessageKey } from '../../core/errors/error-message';
 import { safeReturnUrl } from '../../shared/utils/safe-return-url';
@@ -87,7 +87,8 @@ import { safeReturnUrl } from '../../shared/utils/safe-return-url';
 export class LoginPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
-  protected readonly googleEnabled = inject(APP_ENV).googleAuthEnabled;
+  // Google en la app nativa necesita enlaces profundos (deep links); por ahora solo en la PWA.
+  protected readonly googleEnabled = inject(APP_ENV).googleAuthEnabled && !isNativeApp();
 
   /** Ruta a la que volver después de entrar (por ejemplo, un enlace de invitación). */
   readonly returnUrl = input<string | undefined>();

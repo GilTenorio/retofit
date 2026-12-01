@@ -4,7 +4,7 @@ Aplicación web progresiva (PWA) para organizar **retos grupales de pérdida de 
 registro de avances, clasificaciones justas y recompensas personalizables. Se instala desde el navegador en
 iPhone, Android, Windows y macOS, sin tiendas de aplicaciones.
 
-> Estado: **fase 8**: fotos de progreso privadas, registro de peso sin conexión, meta grupal, invitaciones por correo y una app inicial 40 % más ligera. Antes: hábitos, agua y medidas (fase 7) y el MVP completo (fases 1 a 6). Lo siguiente es la fase 9 (superadministrador, insignias avanzadas, Capacitor). Ver [ROADMAP.md](ROADMAP.md).
+> Estado: **fase 9**: panel de superadministrador, 9 insignias nuevas con su avance y app nativa de Android con Capacitor. Antes: fotos privadas, peso sin conexión, meta grupal e invitaciones por correo (fase 8), hábitos y medidas (fase 7) y el MVP (fases 1 a 6). Las 9 fases del plan original están completas. Ver [ROADMAP.md](ROADMAP.md).
 
 ## Principios
 
@@ -25,7 +25,7 @@ iPhone, Android, Windows y macOS, sin tiendas de aplicaciones.
 | PWA | `@angular/service-worker`, manifiesto, iconos maskable, IndexedDB (`idb`) |
 | Backend | Supabase: Auth, PostgreSQL con RLS, Realtime, Storage, Edge Functions |
 | Hosting | GitHub Pages con despliegue por GitHub Actions |
-| Nativo (futuro) | Capacitor |
+| Nativo | Capacitor 9 (Android; iOS con una Mac) |
 | Pruebas | Vitest (unitarias) y SQL contra PostgreSQL (RLS y restricciones) |
 
 ## Empezar en local
@@ -50,6 +50,7 @@ Sin `.env` la app arranca y muestra una pantalla de "Falta configurar el servido
 | `npm run build:pages` | Compilación de producción para GitHub Pages (`BASE_HREF`, por defecto `/retofit/`) |
 | `npm run check:secrets` | Falla si el build contiene una clave secreta de Supabase |
 | `npm run icons` | Regenera los iconos de la PWA (requiere Python + Pillow) |
+| `npm run build:native` | Compila para la app nativa y la copia al proyecto de Capacitor (`npm run cap:android` abre Android Studio) |
 
 ## Documentación
 

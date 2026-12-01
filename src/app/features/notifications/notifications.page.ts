@@ -36,6 +36,7 @@ const ICONS: Record<AppNotification['type'], string> = {
   reward_member_earned: 'gift-outline',
   reward_status: 'cube-outline',
   admin_handover: 'shield-checkmark-outline',
+  challenge_cancelled: 'close-circle-outline',
   other: 'notifications-outline',
 };
 
@@ -193,6 +194,7 @@ export class NotificationsPage implements ViewWillEnter {
       reward: s('rewardName'),
       rank: s('rank'),
       participants: s('participants'),
+      reason: s('reason'),
       badge: p['code'] ? this.i18n.instant(`badges.items.${s('code')}.name`) : '',
       status: p['status'] ? this.i18n.instant(`rewards.status.${s('status')}`) : '',
     };

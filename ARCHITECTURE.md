@@ -66,10 +66,23 @@ Reglas:
   la respuesta en IndexedDB; si la red falla, devuelven la última copia. Así se ven sin internet tus retos, progreso,
   clasificación, premios, avisos, hábitos y medidas de lo último que abriste.
 - **Registro de peso sin conexión** (fase 8): `OfflineWeightsService` guarda el registro en la cola `pending` de
-  IndexedDB con un `client_id` y lo envía al abrir la app o al volver la red; el servidor no duplica un `client_id`. Escribir sin conexión queda para la fase 8.
+  IndexedDB con un `client_id` y lo envía al abrir la app o al volver la red; el servidor no duplica un `client_id`.
 - `PwaService` detecta versión nueva (`VERSION_READY`) y muestra el aviso "Actualizar"; detecta si la app ya está
   instalada (`display-mode: standalone` o `navigator.standalone` en iOS) y ofrece `beforeinstallprompt` cuando existe.
   La pantalla `/#/settings/install` da instrucciones para iPhone, iPad, Android, Windows y macOS.
+
+## App nativa (Capacitor)
+
+- Mismo código que la PWA. `isNativeApp()` (en `core/config/app-config.ts`) apaga lo que no aplica dentro de la app:
+  el service worker (los archivos ya vienen en el paquete) y el botón de Google (necesita deep links).
+- `appRootUrl()` devuelve `PUBLIC_APP_URL` en la app nativa, para que los enlaces de invitación y los correos de
+  Supabase abran la PWA pública en vez de `https://localhost`.
+- `@capacitor/app` permite que el botón Atrás de Android navegue dentro de la app.
+
+## Superadministrador
+
+- Ruta `/#/admin` con `superadminGuard`; la base vuelve a validar el rol en cada función `admin_*`.
+- `AppSettingsService` lee `app_settings` (cada 5 min como máximo) y `rf-announcement` muestra el aviso general en Inicio.
 
 ## Decisiones (resumen)
 

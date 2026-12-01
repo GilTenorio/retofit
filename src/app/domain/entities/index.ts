@@ -6,3 +6,4 @@ export * from './leaderboard';
 export * from './reward';
 export * from './notification';
 export * from './habits';
+export * from './admin';

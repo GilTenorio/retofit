@@ -20,6 +20,7 @@ const config = {
   supabaseUrl: get('SUPABASE_URL'),
   supabaseAnonKey: get('SUPABASE_ANON_KEY'),
   googleAuthEnabled: get('GOOGLE_AUTH_ENABLED', 'false') === 'true',
+  publicAppUrl: get('PUBLIC_APP_URL', 'https://giltenorio.github.io/retofit/'),
   appVersion:
     JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).version +
     (process.env.GITHUB_SHA ? `+${process.env.GITHUB_SHA.slice(0, 7)}` : ''),

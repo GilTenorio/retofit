@@ -23,7 +23,7 @@ import { NotificationBellComponent } from '../notifications/notification-bell.co
 import { AuthService } from '../../core/auth/auth.service';
 import { errorToMessageKey } from '../../core/errors/error-message';
 import { I18nService } from '../../core/i18n/i18n.service';
-import { UserAchievement } from '../../domain/entities';
+import { BadgeProgress, UserAchievement } from '../../domain/entities';
 import { ScoringRepository } from '../../data/repositories/scoring.repository';
 import { ACHIEVEMENTS, BadgeGridComponent } from '../scoring/badge-grid.component';
 
@@ -62,7 +62,7 @@ import { ACHIEVEMENTS, BadgeGridComponent } from '../scoring/badge-grid.componen
             <span class="muted">{{ 'badges.count' | translate: { count: unlockedKinds(), total: totalKinds } }}</span>
           </div>
           @if (badges(); as list) {
-            <rf-badge-grid [earned]="list" />
+            <rf-badge-grid [earned]="list" [progress]="badgeProgress()" />
             @if (!list.length) { <p class="muted empty">{{ 'badges.empty' | translate }}</p> }
           }
         </section>
@@ -83,6 +83,12 @@ import { ACHIEVEMENTS, BadgeGridComponent } from '../scoring/badge-grid.componen
         <p class="privacy"><ion-icon name="shield-checkmark-outline" aria-hidden="true" /> {{ 'profile.privacyNote' | translate }}</p>
 
         <ion-list inset="true">
+          @if (auth.profile()?.isSuperadmin) {
+            <ion-item button detail="true" routerLink="/admin" data-testid="admin-link">
+              <ion-icon slot="start" name="shield-checkmark-outline" aria-hidden="true" />
+              <ion-label>{{ 'admin.title' | translate }}</ion-label>
+            </ion-item>
+          }
           <ion-item button detail="true" routerLink="/settings">
             <ion-icon slot="start" name="settings-outline" aria-hidden="true" />
             <ion-label>{{ 'profile.settings' | translate }}</ion-label>
@@ -115,6 +121,7 @@ export class ProfilePage implements ViewWillEnter {
   protected readonly auth = inject(AuthService);
   private readonly scoring = inject(ScoringRepository);
   protected readonly badges = signal<UserAchievement[] | null>(null);
+  protected readonly badgeProgress = signal<BadgeProgress | null>(null);
   protected readonly totalKinds = ACHIEVEMENTS.length;
   protected readonly unlockedKinds = computed(() => new Set((this.badges() ?? []).map((b) => b.code)).size);
   private readonly alerts = inject(AlertController);
@@ -141,6 +148,7 @@ export class ProfilePage implements ViewWillEnter {
     const id = this.auth.user()?.id;
     if (!id) return;
     this.scoring.listMyAchievements(id).then((list) => this.badges.set(list), () => this.badges.set(this.badges() ?? []));
+    this.scoring.getBadgeProgress(id).then((p) => this.badgeProgress.set(p), () => undefined);
   }
 
   protected initials(): string {

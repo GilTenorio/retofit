@@ -21,7 +21,7 @@ export async function login(page: Page, email: string, password = DEMO_PASSWORD)
 /** Cierra las celebraciones pendientes (insignias, premios) que aparecen al entrar. */
 export async function dismissCelebrations(page: Page): Promise<number> {
   let closed = 0;
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 15; i++) {
     const modal = page.locator('ion-modal.rf-celebration');
     try {
       await modal.waitFor({ state: 'visible', timeout: i === 0 ? 4000 : 2000 });

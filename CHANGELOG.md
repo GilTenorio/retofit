@@ -2,6 +2,30 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.9.0] - 2026-12-01
+
+### Agregado
+
+- **Panel de superadministrador** (`/#/admin`, desde Perfil cuando tienes el rol):
+  - Resumen con conteos: usuarios, altas, quién entró en 7 días, retos por estado, participaciones y registros.
+  - Usuarios: buscar por nombre o correo, dar o quitar el rol de superadmin, suspender o reactivar una cuenta
+    (suspender bloquea el inicio de sesión y cierra sus sesiones; no borra datos).
+  - Retos: buscar, filtrar por estado y cancelar uno que no cumpla las reglas (se avisa a sus participantes).
+  - General: aviso para todos en el inicio (español e inglés, informativo o importante) y pausar la creación de retos.
+  - Bitácora de acciones del superadmin.
+  - Por diseño no ve pesos, medidas, fotos ni hábitos de nadie: solo cuentas y conteos.
+- **9 insignias nuevas:** Desde el día uno, Racha de 7 días, Hábito de una semana, Hábito de un mes, De regreso,
+  500 y 1000 puntos, Podio (lugares 1 a 3) y Veterano (3 retos terminados, insignia general).
+- En Perfil, las insignias bloqueadas que dependen de un número muestran cuánto falta (por ejemplo, 12 de 30 días),
+  y al tocar una insignia se ve qué pide.
+- **App nativa con Capacitor 9:** `npm run build:native` y `npm run cap:android` para compilar la app de Android en tu PC.
+  En la app nativa no hay service worker, los enlaces de invitación apuntan a la PWA pública y el botón de Google se oculta.
+- `get_my_badge_progress`, funciones `admin_*`, tabla `app_settings` y 39 pruebas SQL nuevas.
+
+### Cambiado
+
+- El primer superadministrador se nombra desde el SQL Editor de Supabase (ver DEPLOYMENT.md).
+
 ## [0.8.0] - 2026-12-01
 
 ### Agregado

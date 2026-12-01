@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import type { RealtimeChannel } from '@supabase/supabase-js';
-import { Celebration, Leaderboard, PointsTransaction, UserAchievement, Uuid } from '../../domain/entities';
+import { BadgeProgress, Celebration, Leaderboard, PointsTransaction, UserAchievement, Uuid } from '../../domain/entities';
 import { SupabaseService } from '../../core/supabase/supabase.service';
 import { LocalDbService } from '../../core/storage/local-db.service';
 import {
@@ -49,6 +49,19 @@ export class ScoringRepository {
       .limit(limit);
     if (error) throw error;
     return (data as PointsRow[]).map(mapPoints);
+  }
+
+  /** Avance hacia las insignias que dependen de un número (rachas, puntos, retos terminados). */
+  async getBadgeProgress(userId: Uuid): Promise<BadgeProgress> {
+    return this.localDb.fresh(`badge-progress:${userId}`, async () => {
+      const { data, error } = await this.db.rpc('get_my_badge_progress');
+      if (error) throw error;
+      const d = (data ?? {}) as Partial<BadgeProgress>;
+      return {
+        weightStreak: Number(d.weightStreak ?? 0), habitStreak: Number(d.habitStreak ?? 0),
+        points: Number(d.points ?? 0), finishedChallenges: Number(d.finishedChallenges ?? 0),
+      };
+    });
   }
 
   async listMyAchievements(userId: Uuid): Promise<UserAchievement[]> {

@@ -55,6 +55,14 @@ const DB_MESSAGES: [fragment: string, key: string][] = [
   ['máximo de 200 fotos', 'errors.photos.tooMany'],
   ['el correo no es válido', 'errors.invites.email'],
   ['máximo 100 invitaciones', 'errors.invites.tooMany'],
+  ['creación de retos está pausada', 'errors.challenge.creationPaused'],
+  ['debe quedar al menos un superadministrador', 'errors.admin.lastSuperadmin'],
+  ['no puedes suspender tu propia cuenta', 'errors.admin.selfSuspend'],
+  ['primero quita el rol de superadministrador', 'errors.admin.demoteFirst'],
+  ['no se puede dar el rol a una cuenta suspendida', 'errors.admin.suspendedNoRole'],
+  ['solo se puede cancelar un reto pendiente o activo', 'errors.admin.onlyPendingActive'],
+  ['el aviso puede tener máximo 500', 'errors.admin.announcementLength'],
+  ['solo un superadministrador puede', 'errors.forbidden'],
 ];
 
 export function errorToMessageKey(error: unknown): string {

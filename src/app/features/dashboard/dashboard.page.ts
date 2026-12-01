@@ -22,6 +22,8 @@ import { NextRewardCardComponent } from '../rewards/next-reward-card.component';
 import { ProgressRepository } from '../../data/repositories/progress.repository';
 import { ProgressSummaryCardComponent } from '../progress/progress-summary-card.component';
 import { CelebrationService } from '../scoring/celebration.service';
+import { AnnouncementComponent } from '../../shared/components/announcement.component';
+import { AppSettingsService } from '../../core/settings/app-settings.service';
 
 @Component({
   selector: 'rf-dashboard',
@@ -29,7 +31,7 @@ import { CelebrationService } from '../scoring/celebration.service';
   imports: [
     NotificationBellComponent, IonButtons,
     IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon, IonSkeletonText, RouterLink, TranslatePipe, EmptyStateComponent,
-    ChallengeCardComponent, ProgressSummaryCardComponent, NextRewardCardComponent,
+    ChallengeCardComponent, ProgressSummaryCardComponent, NextRewardCardComponent, AnnouncementComponent,
   ],
   template: `
     <ion-header class="ion-no-border">
@@ -47,6 +49,7 @@ import { CelebrationService } from '../scoring/celebration.service';
             <ion-skeleton-text [animated]="true" style="width: 60%; height: 28px" />
           }
         </h1>
+        <rf-announcement />
         @if (store.items() === null) {
           <ion-skeleton-text [animated]="true" style="height: 180px; border-radius: 16px; margin-top: 20px" />
         } @else if (store.current().length) {
@@ -95,6 +98,7 @@ export class DashboardPage implements ViewWillEnter {
   private readonly progressRepo = inject(ProgressRepository);
   private readonly celebrations = inject(CelebrationService);
   private readonly rewardRepo = inject(RewardRepository);
+  private readonly appSettings = inject(AppSettingsService);
 
   protected readonly progressById = signal<Record<string, MyProgress>>({});
   protected readonly rewardsById = signal<Record<string, ChallengeRewards>>({});
@@ -127,6 +131,7 @@ export class DashboardPage implements ViewWillEnter {
   ionViewWillEnter(): void {
     void this.store.refresh();
     void this.celebrations.check();
+    void this.appSettings.refresh();
   }
 
   private async loadProgress(ids: string[]): Promise<void> {

@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { RouteReuseStrategy, provideRouter, withComponentInputBinding, withHashLocation } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
+import { isNativeApp } from './core/config/app-config';
 import { IonicRouteStrategy } from '@ionic/angular/ionic-route-strategy';
 import { provideIonicAngular } from '@ionic/angular/provide';
 import { provideTranslateLoader, provideTranslateService } from '@ngx-translate/core';
@@ -30,7 +31,8 @@ export const appConfig: ApplicationConfig = {
       fallbackLang: 'es-MX',
     }),
     provideServiceWorker('ngsw-worker.js', {
-      enabled: !isDevMode(),
+      // En la app nativa los archivos ya vienen dentro del paquete: no hace falta service worker.
+      enabled: !isDevMode() && !isNativeApp(),
       registrationStrategy: 'registerWhenStable:30000',
     }),
     provideAppInitializer(() => {

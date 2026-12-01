@@ -25,7 +25,17 @@ export interface Leaderboard {
 }
 
 export type AchievementCode =
-  | 'first_step' | 'week_completed' | 'streak_30' | 'halfway' | 'goal_reached' | 'challenge_champion' | 'team_player';
+  | 'first_step' | 'week_completed' | 'streak_30' | 'halfway' | 'goal_reached' | 'challenge_champion' | 'team_player'
+  | 'early_bird' | 'streak_7' | 'habit_streak_7' | 'habit_streak_30' | 'comeback' | 'points_500' | 'points_1000'
+  | 'podium' | 'veteran';
+
+/** Lo mejor de todos tus retos, para mostrar cuánto falta en las insignias que dependen de un número. */
+export interface BadgeProgress {
+  weightStreak: number;
+  habitStreak: number;
+  points: number;
+  finishedChallenges: number;
+}
 
 export interface Achievement {
   code: AchievementCode;

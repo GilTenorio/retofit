@@ -1,6 +1,13 @@
 import { addIcons } from 'ionicons';
 import {
   addCircle,
+  sunnyOutline,
+  flashOutline,
+  closeCircleOutline,
+  ellipsisHorizontal,
+  warningOutline,
+  megaphoneOutline,
+
   alertCircleOutline,
   arrowBackOutline,
   ribbonOutline,
@@ -90,6 +97,13 @@ import {
 export function registerAppIcons(): void {
   addIcons({
     add,
+    sunnyOutline,
+    flashOutline,
+    closeCircleOutline,
+    ellipsisHorizontal,
+    warningOutline,
+    megaphoneOutline,
+
     addCircle,
     alertCircleOutline,
     arrowBackOutline,

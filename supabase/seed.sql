@@ -5,7 +5,7 @@
 --   ana@demo.local   administradora del "Reto Primavera" (activo)
 --   beto@demo.local  participante, comparte su peso con el grupo
 --   carla@demo.local participante, peso privado
---   dario@demo.local sin retos (para probar unirse con el código GRUP2345)
+--   dario@demo.local sin retos (para probar unirse con el código GRUP2345); es superadministrador
 
 do $$
 declare
@@ -111,5 +111,8 @@ insert into public.habits (id, challenge_id, name, description, icon) values
   ('dddddddd-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'Caminar 30 minutos', 'A tu ritmo, en uno o varios ratos.', 'walk-outline'),
   ('dddddddd-0000-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000001', 'Dormir 7 horas', '', 'moon-outline')
 on conflict (id) do nothing;
+
+-- Darío es superadministrador (para probar el panel /#/admin).
+update public.profiles set is_superadmin = true where id = '44444444-4444-4444-8444-444444444444';
 
 select set_config('retofit.internal', 'off', false);

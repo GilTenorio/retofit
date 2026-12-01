@@ -21,6 +21,7 @@ En `supabase/migrations/`, aplicadas en orden por nombre:
 | `20261201045335_account_data.sql` | Fase 6: `export_my_data()`, `prepare_account_deletion()` y auditoría que tolera el borrado en cascada de una cuenta |
 | `20261201055000_habits_activity.sql` | Fase 7: tabla `daily_activity`, API de hábitos, puntos por hábito, rachas y premios `habits_count` y `streak` |
 | `20261201060000_photos_offline_group.sql` | Fase 8: tabla `progress_photos`, `weight_records.client_id`, meta grupal (`group_goal`) e invitaciones por correo |
+| `20261201070000_superadmin_badges.sql` | Fase 9: insignias avanzadas, `get_my_badge_progress`, tabla `app_settings`, suspensión de cuentas y funciones `admin_*` del superadministrador |
 
 Nunca edites una migración ya aplicada en producción: crea una nueva con `npx supabase migration new <nombre>`.
 Antes de subir cambios corre `npx supabase db advisors` (con el stack local levantado) y corrige lo que reporte.
@@ -119,6 +120,42 @@ Avisos nuevos en `notifications`: `reward_earned` (al ganador), `reward_member_e
 de avisos con un contador en vivo (Realtime sobre `notifications`, filtrado por usuario) y `reward_earned` además
 como celebración.
 
+## Superadministrador e insignias avanzadas (fase 9)
+
+- **Quién es superadmin:** `profiles.is_superadmin`. Solo otro superadmin lo cambia (`admin_set_superadmin`) o una
+  conexión directa a la base, como el SQL Editor de Supabase: así se nombra al primero (ver DEPLOYMENT.md).
+- **Nunca ve datos de salud.** Las funciones `admin_*` devuelven cuentas, retos y conteos; ninguna trae pesos,
+  medidas, fotos ni hábitos, y `can_view_member_health` no tiene excepción para el superadmin.
+
+| Función | Qué hace |
+| --- | --- |
+| `admin_stats()` | Conteos: usuarios, altas en 7 y 30 días, entradas en 7 días, retos por estado, participaciones, registros en 7 días |
+| `admin_list_users(buscar, límite, desde)` | Nombre, correo, alta, última entrada, retos activos, rol y suspensión |
+| `admin_set_superadmin(usuario, sí/no)` | Da o quita el rol; siempre queda al menos uno |
+| `admin_set_suspended(usuario, sí/no, motivo)` | Suspende (`banned_until` en Auth y cierra sus sesiones) o reactiva. No a sí mismo ni a otro superadmin |
+| `admin_list_challenges(buscar, estado, límite, desde)` | Retos con fechas, participantes y quién lo creó |
+| `admin_cancel_challenge(reto, motivo)` | Cancela un reto pendiente o activo y avisa a sus participantes (`challenge_cancelled`) |
+| `admin_update_settings(...)` | Aviso general (es/en, `info` o `warning`) y `allow_challenge_creation` |
+| `admin_recent_actions(límite)` | Bitácora: cada acción anterior queda en `audit_logs` con `new_data.adminAction` |
+
+`app_settings` es una sola fila que todos con sesión leen. Si `allow_challenge_creation` es falso, un trigger impide
+crear retos a quien no sea superadmin.
+
+**Insignias nuevas** (se dan en `recalculate_member_scoring` y al cerrar el reto):
+
+| Código | Cuándo |
+| --- | --- |
+| `early_bird` | Registraste peso el día en que empezó el reto |
+| `streak_7` | 7 días seguidos registrando peso (reto diario) |
+| `habit_streak_7`, `habit_streak_30` | 7 o 30 días seguidos con al menos un hábito del reto |
+| `comeback` | Volviste a registrar después de 8 días sin registro (21 en reto semanal) |
+| `points_500`, `points_1000` | Puntos acumulados en un reto |
+| `podium` | Al cerrar: lugares 1 a 3 con avance o puntos |
+| `veteran` | Al cerrar tu tercer reto terminado. Es general: `challenge_id` vacío |
+
+`get_my_badge_progress()` devuelve lo mejor de todos tus retos (racha de peso, racha de hábitos, puntos y retos
+terminados) para mostrar cuánto falta.
+
 ## Fotos, registro sin conexión, meta grupal e invitaciones (fase 8)
 
 - **Fotos de progreso** (`progress_photos`): la imagen va en el bucket privado `progress-photos/<user_id>/<id>.jpg`
@@ -200,7 +237,7 @@ erDiagram
 
 | Tabla | Propósito | Quién lee | Quién escribe |
 | --- | --- | --- | --- |
-| `profiles` | Nombre, avatar, idioma, unidad, estatura, tema | Solo el dueño (otros ven nombre y avatar vía `get_public_profiles()`) | Dueño (columnas permitidas); alta por trigger |
+| `profiles` | Nombre, avatar, idioma, unidad, estatura, tema; rol de superadmin y suspensión | Solo el dueño (otros ven nombre y avatar vía `get_public_profiles()`) | Dueño (columnas permitidas); alta por trigger |
 | `challenges` | Retos: fechas, zona horaria, cupo, frecuencia, criterio, puntos, reglas, estado | Miembros y dueño | Admin del reto (columnas de configuración). Estado y alta: funciones |
 | `challenge_members` | Pertenencia, rol, estado, privacidad, puntos totales, posición final | El propio, miembros activos del reto, admin | Participante: solo `share_weight*`. Resto: funciones |
 | `challenge_invitations` | Código general (8 caracteres sin O/0/I/1) e invitaciones por correo | Solo admin | Funciones |
@@ -213,7 +250,8 @@ erDiagram
 | `achievements`, `user_achievements` | Catálogo de insignias y obtenidas | Todos / quien comparte reto | Funciones |
 | `points_transactions` | Libro mayor de puntos | Dueño y admin | Funciones (nunca el cliente) |
 | `notifications` | Avisos dentro de la app | Dueño | Funciones; el dueño marca `read_at` |
-| `audit_logs` | Historial de cambios con valor anterior y nuevo | Autor, afectado y admin si el afectado autorizó | Triggers |
+| `audit_logs` | Historial de cambios con valor anterior y nuevo; acciones del superadmin | Autor, afectado y admin si el afectado autorizó | Triggers y funciones `admin_*` |
+| `app_settings` | Aviso general y si se pueden crear retos (una fila) | Todos con sesión | `admin_update_settings` |
 
 ### Restricciones clave
 

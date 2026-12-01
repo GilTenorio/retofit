@@ -9,7 +9,7 @@ import { IonInputPasswordToggle } from '@ionic/angular/ion-input-password-toggle
 import { IonSpinner } from '@ionic/angular/ion-spinner';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../core/auth/auth.service';
-import { APP_ENV } from '../../core/config/app-config';
+import { APP_ENV, isNativeApp } from '../../core/config/app-config';
 import { errorToMessageKey } from '../../core/errors/error-message';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
@@ -112,7 +112,8 @@ export class RegisterPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
-  protected readonly googleEnabled = inject(APP_ENV).googleAuthEnabled;
+  // Google en la app nativa necesita enlaces profundos (deep links); por ahora solo en la PWA.
+  protected readonly googleEnabled = inject(APP_ENV).googleAuthEnabled && !isNativeApp();
 
   readonly returnUrl = input<string | undefined>();
 

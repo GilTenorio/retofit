@@ -121,6 +121,37 @@ Los pull requests corren pruebas y compilación, pero no publican.
 3. Si algo falla al confirmar el correo o con Google, casi siempre es una URL que falta en
    *Authentication › URL Configuration › Redirect URLs*.
 
+## 8. Nombrar al primer superadministrador
+
+Crea tu cuenta en la app y luego, en Supabase › SQL Editor, corre (con tu correo):
+
+```sql
+update public.profiles set is_superadmin = true
+ where id = (select id from auth.users where email = 'tu-correo@ejemplo.com');
+```
+
+Cierra y abre la app: en Perfil aparece **Superadministrador**. Desde ahí puedes nombrar a otros.
+
+## 9. App nativa de Android (opcional)
+
+Requisitos en tu PC: Node 24 LTS y Android Studio.
+
+```bash
+npm ci
+# .env con SUPABASE_URL y SUPABASE_ANON_KEY (la clave pública, nunca la secreta)
+npm run build:native        # compila con base href "/" y copia la app al proyecto nativo
+npm run cap:add:android     # solo la primera vez: crea la carpeta android/
+npm run build:native        # otra vez, para copiar la app a la carpeta nueva
+npm run cap:android         # abre Android Studio: Run ▶ para probar o Build › Generate Signed Bundle para publicar
+```
+
+Después de cada cambio basta con `npm run build:native`. Notas:
+
+- La app nativa usa el mismo Supabase. Los enlaces de invitación y los correos de Auth apuntan a la PWA pública
+  (`PUBLIC_APP_URL`, por defecto `https://giltenorio.github.io/retofit/`).
+- El botón de Google se oculta en la app nativa hasta configurar enlaces profundos (deep links).
+- iOS: `npx cap add ios` en una Mac con Xcode.
+
 ## Desarrollo local
 
 ```bash
