@@ -2,6 +2,28 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.2.0] - 2026-11-30
+
+### Agregado
+
+- Retos: crear y editar (fechas, zona horaria, cupo, aprobación, peso compartido, reglas, criterio para ganar,
+  frecuencia diaria o semanal, modalidades, puntos por acción y portada redimensionada en el navegador).
+- Invitaciones por código de 8 caracteres o enlace `#/join/CODIGO`, con vista previa antes de unirse, compartir con
+  el menú del sistema y copiar al portapapeles. El admin puede generar un código nuevo.
+- Entrada automática por defecto o con aprobación; el admin aprueba, rechaza, retira y nombra administradores.
+  Salir del reto y cancelarlo.
+- «Mis retos» con pestañas En curso / Terminados, cuenta regresiva, avance del tiempo, actualización al deslizar
+  y caché local para verlos sin conexión. Inicio muestra tus retos activos.
+- API de retos en PostgreSQL (funciones `security definer`) con estados automáticos por pg_cron y 43 pruebas SQL.
+- `seed.sql` con usuarios y un reto de demostración para desarrollo local.
+- Skills de Supabase para agentes (`.claude/skills`).
+
+### Cambiado
+
+- `public_profiles` pasa de vista a la función `get_public_profiles()` y se corrigieron los avisos de
+  `supabase db advisors` (search_path, RLS con `(select auth.uid())`, índices de llaves foráneas).
+- Errores de la base de datos traducidos a mensajes claros en español e inglés.
+
 ## [0.1.0] - 2026-11-30
 
 ### Agregado

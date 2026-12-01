@@ -12,9 +12,34 @@ En `supabase/migrations/`, aplicadas en orden por nombre:
 | --- | --- |
 | `20261201000100_schema.sql` | Las 17 tablas, claves, índices y restricciones |
 | `20261201000200_functions.sql` | Funciones auxiliares para RLS, alta de perfil, códigos de invitación, validaciones, ventana de 48 h, bloqueo de objetivos y auditoría |
-| `20261201000300_security.sql` | RLS en todas las tablas, privilegios por columna, vista `public_profiles`, buckets y políticas de Storage, publicación Realtime, catálogo de insignias |
+| `20261201000300_security.sql` | RLS en todas las tablas, privilegios por columna, buckets y políticas de Storage, publicación Realtime, catálogo de insignias |
+| `20261201000400_challenges_api.sql` | API de retos (fase 2): crear, vista previa por código, unirse, aprobar, retirar, salir, roles, cancelar, listas, código de invitación y estados automáticos con pg_cron cada 30 min |
+| `20261201024603_advisor_fixes.sql` | Correcciones de `supabase db advisors`: `public_profiles` pasa de vista a la función `get_public_profiles()`, `search_path` fijo, `(select auth.uid())` en RLS, índices de llaves foráneas y una política por acción en `reward_rules` |
 
-Nunca edites una migración ya aplicada en producción: crea una nueva.
+Nunca edites una migración ya aplicada en producción: crea una nueva con `npx supabase migration new <nombre>`.
+Antes de subir cambios corre `npx supabase db advisors` (con el stack local levantado) y corrige lo que reporte.
+
+## API de retos (fase 2)
+
+Todo cambio con reglas de negocio pasa por funciones `security definer` que validan `auth.uid()`. El cliente las
+llama con `supabase.rpc(...)`.
+
+| Función | Qué hace |
+| --- | --- |
+| `create_challenge(...)` | Crea el reto (inicio ≥ hoy en su zona, 7 a 366 días, máximo 20 retos abiertos por persona), te hace admin y genera el código |
+| `preview_challenge_by_code(code)` | Nombre, fechas, cupo y organizador del reto antes de unirse |
+| `join_challenge(code)` | Entra (`joined`) o deja solicitud (`pending`) según el reto. Valida estado, cupo, mitad del reto y expulsiones; avisa a los admins |
+| `approve_member` / `remove_member` | Admin: aprobar solicitud; rechazarla o retirar a un participante (el creador no se puede retirar) |
+| `set_member_role(member, role)` | Admin: nombrar o quitar administradores (el creador siempre es admin) |
+| `leave_challenge(id)` | Salir del reto (el único admin no puede salir) |
+| `regenerate_invite_code(id)` / `get_invite_code(id)` | Admin: nuevo código (el anterior deja de servir) / leer el actual |
+| `cancel_challenge(id)` | Admin: cancela para todos |
+| `list_my_challenges()` | Mis retos con conteos, mi rol y solicitudes pendientes |
+| `list_challenge_members(id)` | Participantes activos (y pendientes si eres admin) con nombre, avatar y puntos; nunca pesos |
+| `sync_my_challenge_statuses()` | Actualiza pendiente → activo → terminado de mis retos y bloquea objetivos al iniciar |
+| `get_public_profiles(ids)` | Nombre y avatar de quienes comparten reto conmigo |
+
+`refresh_challenge_statuses()` corre cada 30 minutos con pg_cron (solo `service_role`).
 
 ## Relaciones
 
@@ -48,7 +73,7 @@ erDiagram
 
 | Tabla | Propósito | Quién lee | Quién escribe |
 | --- | --- | --- | --- |
-| `profiles` | Nombre, avatar, idioma, unidad, estatura, tema | Solo el dueño (otros ven nombre y avatar vía `public_profiles`) | Dueño (columnas permitidas); alta por trigger |
+| `profiles` | Nombre, avatar, idioma, unidad, estatura, tema | Solo el dueño (otros ven nombre y avatar vía `get_public_profiles()`) | Dueño (columnas permitidas); alta por trigger |
 | `challenges` | Retos: fechas, zona horaria, cupo, frecuencia, criterio, puntos, reglas, estado | Miembros y dueño | Admin del reto (columnas de configuración). Estado y alta: funciones |
 | `challenge_members` | Pertenencia, rol, estado, privacidad, puntos totales, posición final | El propio, miembros activos del reto, admin | Participante: solo `share_weight*`. Resto: funciones |
 | `challenge_invitations` | Código general (8 caracteres sin O/0/I/1) e invitaciones por correo | Solo admin | Funciones |
@@ -96,6 +121,8 @@ El superadministrador **no** tiene una excepción: no ve datos de salud por serl
 
 ## Pruebas
 
+`supabase/tests/02_challenges.test.sql` agrega 43 aserciones de la API de retos (crear, códigos, unirse, cupo, mitad del reto, aprobación, roles, salir, cancelar, estados automáticos).
+
 `supabase/tests/01_rls.test.sql` contiene 40 aserciones: privacidad del peso entre participantes, admin y
 extraños; que nadie pueda insertarse puntos, recompensas, rol de admin o superadmin; ventana de 48 h; bloqueo
 de objetivos; auditoría; restricciones de integridad; formato de códigos de invitación.
@@ -109,5 +136,8 @@ Con la CLI de Supabase y Docker también puedes levantar todo el backend local: 
 
 ## Datos de prueba
 
-Las pruebas SQL crean y borran sus propios usuarios y retos. Un `seed.sql` con un reto de demostración llegará en
-la fase 2, cuando existan las funciones para crear retos e invitar participantes.
+Las pruebas SQL crean y borran sus propios usuarios y retos.
+
+`supabase/seed.sql` carga datos de demostración **solo en local** (`npx supabase db reset`): cuatro usuarios
+(`ana`, `beto`, `carla`, `dario` `@demo.local`, contraseña `Demo1234`) y el reto activo «Reto Primavera» con
+código `GRUP2345`, objetivos y dos semanas de registros. `supabase db push` no lo envía a producción.

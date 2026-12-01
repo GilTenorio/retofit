@@ -25,6 +25,10 @@ Reglas para cualquier persona o agente de IA que modifique RetoFit.
 - Puntos, ranking, recompensas, membresías y estados de reto solo se escriben desde funciones `security definer`
   con `set search_path = ''` y objetos calificados (`public.tabla`).
 - Agrega aserciones a `supabase/tests/*.test.sql` para cada política nueva y corre `npm run test:db`.
+- Usa las skills de Supabase en `.claude/skills/` (`supabase`, `supabase-postgres-best-practices`). Crea migraciones
+  con `npx supabase migration new <nombre>` y corre `npx supabase db advisors` antes de entregar.
+- Los errores de funciones SQL se traducen en `core/errors/error-message.ts`: si agregas un `raise exception`,
+  agrega su fragmento y las traducciones.
 - Nunca pongas la clave `service_role` ni secretos en el frontend, en `.env` versionado o en el repositorio.
 - No implementes pagos ni transferencias: las recompensas monetarias son solo informativas.
 - No recomiendes dietas ni establezcas objetivos extremos; usa las advertencias de `domain/rules/goals.ts`.
