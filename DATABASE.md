@@ -15,6 +15,7 @@ En `supabase/migrations/`, aplicadas en orden por nombre:
 | `20261201000300_security.sql` | RLS en todas las tablas, privilegios por columna, buckets y políticas de Storage, publicación Realtime, catálogo de insignias |
 | `20261201000400_challenges_api.sql` | API de retos (fase 2): crear, vista previa por código, unirse, aprobar, retirar, salir, roles, cancelar, listas, código de invitación y estados automáticos con pg_cron cada 30 min |
 | `20261201024603_advisor_fixes.sql` | Correcciones de `supabase db advisors`: `public_profiles` pasa de vista a la función `get_public_profiles()`, `search_path` fijo, `(select auth.uid())` en RLS, índices de llaves foráneas y una política por acción en `reward_rules` |
+| `20261201032222_progress_api.sql` | API de progreso (fase 3): `set_my_goal`, `unlock_goal`, `get_my_progress`; el objetivo ya no se escribe directo en la tabla |
 
 Nunca edites una migración ya aplicada en producción: crea una nueva con `npx supabase migration new <nombre>`.
 Antes de subir cambios corre `npx supabase db advisors` (con el stack local levantado) y corrige lo que reporte.
@@ -40,6 +41,18 @@ llama con `supabase.rpc(...)`.
 | `get_public_profiles(ids)` | Nombre y avatar de quienes comparten reto conmigo |
 
 `refresh_challenge_statuses()` corre cada 30 minutos con pg_cron (solo `service_role`).
+
+## API de progreso (fase 3)
+
+| Función / tabla | Qué hace |
+| --- | --- |
+| `set_my_goal(challenge, start_kg, target_kg)` | Crea o cambia mi objetivo. Pesos de 20 a 400 kg y objetivo menor al inicial. Antes del inicio se puede cambiar; si el reto ya empezó (o te uniste tarde) queda bloqueado al guardar. Inicio = fecha de inicio del reto, o hoy si ya empezó; fin = fin del reto |
+| `unlock_goal(member)` | Admin: desbloquea el objetivo de un participante para una corrección (se vuelve a bloquear al guardar) y le avisa con una notificación `goal_unlocked` |
+| `get_my_progress(challenge)` | Mi objetivo, mis registros (sin borrados) con `editable` (menos de 48 h) y `edited`, y mis opciones de privacidad |
+| `weight_records` (insert/update directo) | RLS y triggers validan: reto activo, fecha no futura y de máximo 7 días atrás, solo mis registros, corregir o borrar (borrado lógico) solo durante 48 h, auditoría de cada cambio |
+| `challenge_members.share_weight` / `share_weight_with_admin` | Mis opciones de privacidad; mostrar kilos al grupo solo si el reto lo permite |
+
+`insert`/`update` directos sobre `participant_goals` están revocados para `authenticated`: todo pasa por `set_my_goal`.
 
 ## Relaciones
 
@@ -120,6 +133,8 @@ El superadministrador **no** tiene una excepción: no ve datos de salud por serl
 | `progress-photos` | **No** | `<user_id>/archivo` | Solo el dueño (también es el único que lee) |
 
 ## Pruebas
+
+`supabase/tests/03_progress.test.sql` agrega 25 aserciones de objetivos y registros (validaciones, bloqueo al iniciar, desbloqueo por el admin, auditoría, ventana de 7 días y de 48 h, borrado lógico, privacidad frente al admin, quien se une tarde).
 
 `supabase/tests/02_challenges.test.sql` agrega 43 aserciones de la API de retos (crear, códigos, unirse, cupo, mitad del reto, aprobación, roles, salir, cancelar, estados automáticos).
 

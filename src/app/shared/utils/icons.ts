@@ -1,7 +1,9 @@
 import { addIcons } from 'ionicons';
 import {
   addCircle,
+  alertCircleOutline,
   arrowBackOutline,
+  statsChartOutline,
   checkmarkCircleOutline,
   chevronForward,
   cloudOfflineOutline,
@@ -56,7 +58,9 @@ export function registerAppIcons(): void {
   addIcons({
     add,
     addCircle,
+    alertCircleOutline,
     arrowBackOutline,
+    statsChartOutline,
     calendarOutline,
     checkmarkCircleOutline,
     chevronForward,

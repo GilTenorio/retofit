@@ -155,9 +155,8 @@ commit;
 begin;
 select tests.act_as('00000000-0000-0000-0000-0000000000e1');
 select tests.assert_eq((select count(*) from public.join_challenge((select v from ctx where k = 'code3')) where result = 'joined'), 1, 'se puede entrar a un reto pendiente');
-insert into public.participant_goals (member_id, start_weight_kg, target_weight_kg, start_date, target_date)
-select id, 90, 84, current_date + 2, current_date + 40 from public.challenge_members where user_id = auth.uid() and challenge_id = (select v::uuid from ctx where k = 'c2');
-update public.participant_goals set target_weight_kg = 85 where member_id in (select id from public.challenge_members where user_id = auth.uid());
+select public.set_my_goal((select v::uuid from ctx where k = 'c2'), 90, 84);
+select public.set_my_goal((select v::uuid from ctx where k = 'c2'), 90, 85);
 select tests.assert_eq((select count(*) from public.participant_goals where target_weight_kg = 85), 1, 'antes del inicio el objetivo se puede editar');
 commit;
 

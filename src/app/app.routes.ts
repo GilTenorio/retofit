@@ -47,6 +47,14 @@ export const routes: Routes = [
         loadComponent: () => import('./features/challenges/challenge-form.page').then((m) => m.ChallengeFormPage),
       },
       {
+        path: ':id/goal',
+        loadComponent: () => import('./features/progress/goal.page').then((m) => m.GoalPage),
+      },
+      {
+        path: ':id/progress',
+        loadComponent: () => import('./features/progress/progress.page').then((m) => m.ProgressPage),
+      },
+      {
         path: ':id',
         loadComponent: () => import('./features/challenges/challenge-detail.page').then((m) => m.ChallengeDetailPage),
       },

@@ -73,11 +73,12 @@ join public.challenges c on c.id = m.challenge_id
 on conflict (member_id) do nothing;
 
 -- Dos semanas de registros con una tendencia suave a la baja.
-insert into public.weight_records (member_id, weight_kg, recorded_at, local_day, created_at)
+insert into public.weight_records (member_id, weight_kg, recorded_at, local_day, created_at, updated_at)
 select g.member_id,
        round((g.start_kg - d * g.rate + (random() - 0.5) * 0.4)::numeric, 1),
        now() - make_interval(days => 14 - d),
        ((now() - make_interval(days => 14 - d)) at time zone 'America/Mexico_City')::date,
+       now() - make_interval(days => 14 - d),
        now() - make_interval(days => 14 - d)
 from (values
   ('bbbbbbbb-0000-4000-8000-000000000001'::uuid, 78.0, 0.09),
