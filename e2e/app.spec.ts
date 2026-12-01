@@ -31,13 +31,13 @@ test('registrar peso y verlo en mi progreso', async ({ page }) => {
   await expect(weight).not.toHaveValue('');
   await weight.fill('87.9');
   await visible(page, '[data-testid=log-save]').click();
-  // 87.9 está a más de 5 kg del último registro sembrado (94.6), así que la app pide confirmar.
+  // Con el seed (94.6 kg) la app pide confirmar un cambio grande; si otro navegador ya registró 87.9, no.
   const confirm = page.locator('ion-alert button', { hasText: 'Sí, guardar' });
-  await expect(confirm).toBeVisible();
-  await confirm.click();
-  await expect(page.locator('ion-alert')).toHaveCount(0);
+  const saved = page.waitForURL((url) => url.hash.endsWith('/progress'));
+  const first = await Promise.race([confirm.waitFor().then(() => 'confirm'), saved.then(() => 'saved')]);
+  if (first === 'confirm') await confirm.click();
+  await saved;
   await dismissCelebrations(page);
-  await page.goto(`#/challenges/${DEMO_CHALLENGE}/progress`);
   await expect(visible(page, '[data-testid=current-weight]')).toContainText('87.9');
 });
 
