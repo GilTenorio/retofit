@@ -6,7 +6,9 @@ import {
   IonSkeletonText, IonTitle, IonToggle, IonToolbar, ToastController, ViewWillEnter,
 } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
-import { ChallengeSummary, MyProgress, WeightRecordView } from '../../domain/entities';
+import { ChallengeSummary, MyProgress, PointsTransaction, UserAchievement, WeightRecordView } from '../../domain/entities';
+import { ScoringRepository } from '../../data/repositories/scoring.repository';
+import { BadgeGridComponent } from '../scoring/badge-grid.component';
 import { computeProgress, isPlausibleWeightKg, toKg, toLocalDay } from '../../domain/rules';
 import { ChallengeRepository } from '../../data/repositories/challenge.repository';
 import { ProgressRepository } from '../../data/repositories/progress.repository';
@@ -27,7 +29,7 @@ const RANGES: ChartRange[] = ['d7', 'd30', 'd90', 'all'];
   selector: 'rf-progress',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RouterLink, TranslatePipe, LocalDayPipe, EmptyStateComponent, ProgressRingComponent, WeightChartComponent,
+    RouterLink, TranslatePipe, LocalDayPipe, EmptyStateComponent, ProgressRingComponent, WeightChartComponent, BadgeGridComponent,
     IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent, IonButton, IonIcon, IonList, IonListHeader, IonItem,
     IonLabel, IonNote, IonToggle, IonSegment, IonSegmentButton, IonRefresher, IonRefresherContent, IonSkeletonText, IonFab, IonFabButton,
   ],
@@ -135,6 +137,26 @@ const RANGES: ChartRange[] = ['d7', 'd30', 'd90', 'all'];
           </ion-list>
           @if (history().length) { <ion-note class="hint">{{ 'progress.editHint' | translate }}</ion-note> }
 
+          <section class="card points" data-testid="points-card">
+            <div class="points-head">
+              <h2>{{ 'points.title' | translate }}</h2>
+              <strong data-testid="points-total">{{ 'points.total' | translate: { points: pointsTotal() } }}</strong>
+            </div>
+            @for (t of points().slice(0, 8); track t.id) {
+              <div class="tx">
+                <span>{{ 'points.reasons.' + t.reason | translate }} <small class="muted">· {{ t.localDay | localDay: i18n.locale() : 'short' }}</small></span>
+                <strong>{{ t.points > 0 ? '+' : '' }}{{ t.points }}</strong>
+              </div>
+            } @empty {
+              <p class="muted">{{ 'points.empty' | translate }}</p>
+            }
+            <h3>{{ 'badges.title' | translate }}</h3>
+            <rf-badge-grid [earned]="badges()" />
+            <ion-button fill="clear" size="small" routerLink="/tabs/leaderboard" [queryParams]="{ challenge: id() }">
+              <ion-icon slot="start" name="podium-outline" />{{ 'leaderboard.title' | translate }}
+            </ion-button>
+          </section>
+
           <ion-list inset="true">
             <ion-list-header><ion-label>{{ 'progress.privacy' | translate }}</ion-label></ion-list-header>
             <ion-item>
@@ -187,6 +209,12 @@ const RANGES: ChartRange[] = ['d7', 'd30', 'd90', 'all'];
     .hint { display: block; font-size: 0.8rem; margin: 0 20px 16px; }
     .sub { margin: 2px 0 0; font-size: 0.8rem; color: var(--ion-color-medium); white-space: normal; }
     .fab-space { height: 72px; }
+    .points-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+    .points h2 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    .points-head strong { color: var(--ion-color-primary); font-size: 1.1rem; }
+    .points h3 { margin: 16px 0 10px; font-size: 0.95rem; font-weight: 700; }
+    .tx { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(var(--ion-color-medium-rgb), 0.15); font-size: 0.9rem; }
+    .tx strong { color: var(--ion-color-primary); }
   `,
 })
 export class ProgressPage implements ViewWillEnter {
@@ -209,6 +237,9 @@ export class ProgressPage implements ViewWillEnter {
   protected readonly busy = signal(false);
   protected readonly fromCache = signal(false);
   protected readonly errorKey = signal<string | null>(null);
+  protected readonly points = signal<PointsTransaction[]>([]);
+  protected readonly badges = signal<UserAchievement[]>([]);
+  private readonly scoring = inject(ScoringRepository);
 
   protected readonly unit = computed(() => this.auth.profile()?.weightUnit ?? 'kg');
   protected readonly summary = computed<ChallengeSummary | null>(() => this.store.items()?.find((c) => c.id === this.id()) ?? null);
@@ -230,6 +261,7 @@ export class ProgressPage implements ViewWillEnter {
     });
   });
 
+  protected readonly pointsTotal = computed(() => Math.max(0, this.points().reduce((sum, t) => sum + t.points, 0)));
   protected readonly history = computed(() => [...(this.progress()?.records ?? [])].reverse());
   protected readonly goalInUnit = computed(() => {
     const g = this.progress()?.goal;
@@ -260,12 +292,27 @@ export class ProgressPage implements ViewWillEnter {
       this.progress.set(progress);
       this.allowSharing.set(challenge?.allowWeightSharing ?? false);
       this.fromCache.set(false);
+      void this.loadScoring(progress.memberId);
     } catch (e) {
       // Sin conexión mostramos lo último guardado en el dispositivo (solo lectura).
       if (this.progress()) this.fromCache.set(true);
       else this.errorKey.set(errorToMessageKey(e));
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  private async loadScoring(memberId: string): Promise<void> {
+    const userId = this.auth.user()?.id;
+    try {
+      const [points, badges] = await Promise.all([
+        this.scoring.listMyPoints(memberId, 200),
+        userId ? this.scoring.listMyAchievements(userId) : Promise.resolve([]),
+      ]);
+      this.points.set(points);
+      this.badges.set(badges.filter((b) => b.challengeId === this.id()));
+    } catch {
+      // Los puntos son complementarios: si fallan, la pantalla sigue útil.
     }
   }
 

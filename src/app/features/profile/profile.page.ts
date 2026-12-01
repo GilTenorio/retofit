@@ -1,21 +1,24 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
   AlertController, IonAvatar, IonButton, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList,
-  IonNote, IonSpinner, IonTitle, IonToolbar, ToastController,
+  IonNote, IonSpinner, IonTitle, IonToolbar, ToastController, ViewWillEnter,
 } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorToMessageKey } from '../../core/errors/error-message';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { UserAchievement } from '../../domain/entities';
+import { ScoringRepository } from '../../data/repositories/scoring.repository';
+import { ACHIEVEMENTS, BadgeGridComponent } from '../scoring/badge-grid.component';
 
 @Component({
   selector: 'rf-profile',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule, RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel, IonInput,
-    IonButton, IonIcon, IonAvatar, IonNote, IonSpinner, TranslatePipe,
+    IonButton, IonIcon, IonAvatar, IonNote, IonSpinner, TranslatePipe, BadgeGridComponent,
   ],
   template: `
     <ion-header class="ion-no-border">
@@ -33,6 +36,17 @@ import { I18nService } from '../../core/i18n/i18n.service';
           </ion-avatar>
           <h1>{{ auth.profile()?.displayName }}</h1>
           <p class="muted">{{ auth.user()?.email }}</p>
+        </section>
+
+        <section class="card badges">
+          <div class="badges-head">
+            <h2>{{ 'badges.title' | translate }}</h2>
+            <span class="muted">{{ 'badges.count' | translate: { count: unlockedKinds(), total: totalKinds } }}</span>
+          </div>
+          @if (badges(); as list) {
+            <rf-badge-grid [earned]="list" />
+            @if (!list.length) { <p class="muted empty">{{ 'badges.empty' | translate }}</p> }
+          }
         </section>
 
         <form class="card" [formGroup]="form" (ngSubmit)="save()" novalidate>
@@ -73,10 +87,18 @@ import { I18nService } from '../../core/i18n/i18n.service';
     .privacy { display: flex; gap: 8px; align-items: flex-start; color: var(--ion-color-medium); font-size: 0.875rem; margin: 16px 4px; }
     .privacy ion-icon { color: var(--ion-color-primary); font-size: 1.2rem; flex-shrink: 0; }
     .version { display: block; text-align: center; }
+    .badges { margin-bottom: 16px; }
+    .badges-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+    .badges-head h2 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    .empty { margin: 12px 0 0; font-size: 0.9rem; }
   `,
 })
-export class ProfilePage {
+export class ProfilePage implements ViewWillEnter {
   protected readonly auth = inject(AuthService);
+  private readonly scoring = inject(ScoringRepository);
+  protected readonly badges = signal<UserAchievement[] | null>(null);
+  protected readonly totalKinds = ACHIEVEMENTS.length;
+  protected readonly unlockedKinds = computed(() => new Set((this.badges() ?? []).map((b) => b.code)).size);
   private readonly alerts = inject(AlertController);
   private readonly toasts = inject(ToastController);
   private readonly i18n = inject(I18nService);
@@ -95,6 +117,12 @@ export class ProfilePage {
         this.form.reset({ displayName: p.displayName, heightCm: p.heightCm });
       }
     });
+  }
+
+  ionViewWillEnter(): void {
+    const id = this.auth.user()?.id;
+    if (!id) return;
+    this.scoring.listMyAchievements(id).then((list) => this.badges.set(list), () => this.badges.set(this.badges() ?? []));
   }
 
   protected initials(): string {

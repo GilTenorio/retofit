@@ -180,7 +180,38 @@ export const ES_MX = {
     myProgress: 'Mi progreso', myGoal: 'Mi objetivo', unlockGoal: 'Desbloquear objetivo',
     unlockConfirm: 'Se desbloqueará el objetivo de {{name}} para que lo corrija una vez. ¿Continuar?', goalUnlocked: 'Objetivo desbloqueado.',
   },
-  leaderboard: { title: 'Clasificación', emptyTitle: 'Sin clasificación todavía', emptyBody: 'La clasificación aparece cuando participas en un reto activo.' },
+  leaderboard: {
+    title: 'Clasificación', emptyTitle: 'Sin clasificación todavía', emptyBody: 'La clasificación aparece cuando participas en un reto activo.',
+    challenge: 'Reto', criterionProgress: 'Gana el mayor % de avance hacia su objetivo', criterionPoints: 'Gana quien sume más puntos',
+    final: 'Clasificación final', live: 'En vivo', you: 'Tú', ofGoal: 'del objetivo', pts: '{{points}} pts',
+    consistency: 'Constancia {{value}} %', noGoal: 'Sin objetivo', privacyNote: 'Solo ves los kilos de quien decidió compartirlos.',
+    tiebreak: 'En empate cuenta el otro criterio, luego la constancia y luego quien llegó primero.',
+    notStarted: 'El reto empieza el {{date}}. La clasificación arranca ese día.', rankOf: 'Lugar {{rank}} de {{total}}',
+  },
+  badges: {
+    title: 'Insignias', empty: 'Registra tu peso en un reto para ganar tu primera insignia.', count: '{{count}} de {{total}}',
+    inChallenge: 'En {{name}}', locked: 'Por desbloquear',
+    items: {
+      first_step: { name: 'Primer paso', desc: 'Registraste tu primer peso en un reto.' },
+      week_completed: { name: 'Semana completa', desc: 'Registraste todos los días de una semana.' },
+      streak_30: { name: 'Racha de 30 días', desc: '30 días seguidos registrando tu peso.' },
+      halfway: { name: 'Mitad del camino', desc: 'Llegaste al 50 % de tu objetivo.' },
+      goal_reached: { name: 'Objetivo cumplido', desc: 'Alcanzaste tu peso objetivo.' },
+      challenge_champion: { name: 'Campeón del reto', desc: 'Terminaste un reto en primer lugar.' },
+      team_player: { name: 'Constante', desc: 'Terminaste un reto con 80 % de constancia o más.' },
+    },
+  },
+  points: {
+    title: 'Mis puntos', total: '{{points}} puntos', empty: 'Aún no sumas puntos en este reto.',
+    reasons: {
+      weight_log: 'Registro de peso', habit: 'Hábito cumplido', week_completed: 'Semana completa', milestone: 'Mitad del objetivo',
+      goal_reached: 'Objetivo alcanzado', manual: 'Ajuste del administrador',
+    },
+  },
+  celebration: {
+    badgeTitle: '¡Nueva insignia!', finishedTitle: '¡Terminó {{name}}!', finishedBody: 'Quedaste en el lugar {{rank}} de {{participants}}.',
+    champion: '¡Ganaste el reto!', continue: 'Continuar', seeLeaderboard: 'Ver clasificación',
+  },
   rewards: { title: 'Premios', emptyTitle: 'Sin premios todavía', emptyBody: 'Aquí verás los premios de tus retos y cuánto te falta para ganarlos.' },
   log: {
     title: 'Registrar avance', emptyTitle: 'Primero únete a un reto', emptyBody: 'Podrás registrar tu peso cuando participes en un reto activo.',

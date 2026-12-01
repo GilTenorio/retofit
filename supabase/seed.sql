@@ -55,10 +55,10 @@ insert into public.challenge_invitations (challenge_id, kind, code, created_by)
 values ('aaaaaaaa-0000-4000-8000-000000000001', 'code', 'GRUP2345', '11111111-1111-4111-8111-111111111111')
 on conflict do nothing;
 
-insert into public.challenge_members (id, challenge_id, user_id, role, status, share_weight) values
-  ('bbbbbbbb-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'admin', 'active', false),
-  ('bbbbbbbb-0000-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000001', '22222222-2222-4222-8222-222222222222', 'participant', 'active', true),
-  ('bbbbbbbb-0000-4000-8000-000000000003', 'aaaaaaaa-0000-4000-8000-000000000001', '33333333-3333-4333-8333-333333333333', 'participant', 'active', false)
+insert into public.challenge_members (id, challenge_id, user_id, role, status, share_weight, joined_at) values
+  ('bbbbbbbb-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'admin', 'active', false, now() - interval '15 days'),
+  ('bbbbbbbb-0000-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000001', '22222222-2222-4222-8222-222222222222', 'participant', 'active', true, now() - interval '15 days'),
+  ('bbbbbbbb-0000-4000-8000-000000000003', 'aaaaaaaa-0000-4000-8000-000000000001', '33333333-3333-4333-8333-333333333333', 'participant', 'active', false, now() - interval '15 days')
 on conflict do nothing;
 
 insert into public.participant_goals (member_id, start_weight_kg, target_weight_kg, start_date, target_date, locked_at)

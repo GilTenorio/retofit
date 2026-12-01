@@ -20,7 +20,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
-    provideIonicAngular({ mode: 'ios' }),
+    provideIonicAngular({ mode: 'ios', useSetInputAPI: true }),
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     // Rutas con hash (/#/...) para que recargar en GitHub Pages no devuelva 404.
     provideRouter(routes, withHashLocation(), withComponentInputBinding()),

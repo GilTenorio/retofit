@@ -9,6 +9,7 @@ import { ChallengesStore } from '../challenges/challenges.store';
 import { MyProgress } from '../../domain/entities';
 import { ProgressRepository } from '../../data/repositories/progress.repository';
 import { ProgressSummaryCardComponent } from '../progress/progress-summary-card.component';
+import { CelebrationService } from '../scoring/celebration.service';
 
 @Component({
   selector: 'rf-dashboard',
@@ -72,6 +73,7 @@ export class DashboardPage implements ViewWillEnter {
   private readonly auth = inject(AuthService);
   protected readonly store = inject(ChallengesStore);
   private readonly progressRepo = inject(ProgressRepository);
+  private readonly celebrations = inject(CelebrationService);
 
   protected readonly progressById = signal<Record<string, MyProgress>>({});
   protected readonly unit = computed(() => this.auth.profile()?.weightUnit ?? 'kg');
@@ -89,6 +91,7 @@ export class DashboardPage implements ViewWillEnter {
 
   ionViewWillEnter(): void {
     void this.store.refresh();
+    void this.celebrations.check();
   }
 
   private async loadProgress(ids: string[]): Promise<void> {

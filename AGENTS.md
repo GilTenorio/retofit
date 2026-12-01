@@ -40,3 +40,6 @@ npm test
 npm run test:db          # requiere PostgreSQL local
 npm run build:pages && npm run check:secrets
 ```
+
+- Desde la fase 4, Gil pidió publicar cada fase directo en `main` (sin pull request), después de pasar pruebas,
+  `npx supabase db advisors` y la prueba E2E. Aplica la migración nueva a Supabase antes de subir a `main`.

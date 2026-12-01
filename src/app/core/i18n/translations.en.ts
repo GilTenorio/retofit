@@ -185,7 +185,38 @@ export const EN: DeepStringRecord<typeof ES_MX> = {
     myProgress: 'My progress', myGoal: 'My goal', unlockGoal: 'Unlock goal',
     unlockConfirm: "{{name}}'s goal will be unlocked so they can correct it once. Continue?", goalUnlocked: 'Goal unlocked.',
   },
-  leaderboard: { title: 'Leaderboard', emptyTitle: 'No leaderboard yet', emptyBody: 'The leaderboard appears when you are in an active challenge.' },
+  leaderboard: {
+    title: 'Leaderboard', emptyTitle: 'No leaderboard yet', emptyBody: 'The leaderboard appears once you join an active challenge.',
+    challenge: 'Challenge', criterionProgress: 'Highest % of personal goal wins', criterionPoints: 'Most points wins',
+    final: 'Final standings', live: 'Live', you: 'You', ofGoal: 'of goal', pts: '{{points}} pts',
+    consistency: 'Consistency {{value}}%', noGoal: 'No goal', privacyNote: "You only see the weight of people who chose to share it.",
+    tiebreak: 'Ties go to the other criterion, then consistency, then whoever got there first.',
+    notStarted: 'The challenge starts on {{date}}. The leaderboard starts that day.', rankOf: 'Place {{rank}} of {{total}}',
+  },
+  badges: {
+    title: 'Badges', empty: 'Log your weight in a challenge to earn your first badge.', count: '{{count}} of {{total}}',
+    inChallenge: 'In {{name}}', locked: 'Locked',
+    items: {
+      first_step: { name: 'First step', desc: 'You logged your first weight in a challenge.' },
+      week_completed: { name: 'Full week', desc: 'You logged every day of a week.' },
+      streak_30: { name: '30-day streak', desc: '30 days in a row logging your weight.' },
+      halfway: { name: 'Halfway there', desc: 'You reached 50% of your goal.' },
+      goal_reached: { name: 'Goal reached', desc: 'You reached your target weight.' },
+      challenge_champion: { name: 'Challenge champion', desc: 'You finished a challenge in first place.' },
+      team_player: { name: 'Consistent', desc: 'You finished a challenge with 80% consistency or more.' },
+    },
+  },
+  points: {
+    title: 'My points', total: '{{points}} points', empty: "You haven't earned points in this challenge yet.",
+    reasons: {
+      weight_log: 'Weight logged', habit: 'Habit completed', week_completed: 'Full week', milestone: 'Halfway to goal',
+      goal_reached: 'Goal reached', manual: 'Admin adjustment',
+    },
+  },
+  celebration: {
+    badgeTitle: 'New badge!', finishedTitle: '{{name}} is over!', finishedBody: 'You finished in place {{rank}} of {{participants}}.',
+    champion: 'You won the challenge!', continue: 'Continue', seeLeaderboard: 'See leaderboard',
+  },
   rewards: { title: 'Rewards', emptyTitle: 'No rewards yet', emptyBody: "Here you'll see your challenges' rewards and how close you are." },
   log: {
     title: 'Log progress', emptyTitle: 'Join a challenge first', emptyBody: "You'll be able to log your weight once you're in an active challenge.",

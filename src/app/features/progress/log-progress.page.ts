@@ -13,6 +13,7 @@ import { errorToMessageKey } from '../../core/errors/error-message';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { ChallengesStore } from '../challenges/challenges.store';
+import { CelebrationService } from '../scoring/celebration.service';
 import { displayWeight, parseDecimal, toDateTimeLocal } from './weight-format';
 
 /** Diferencia contra el último registro (kg) a partir de la cual pedimos confirmar un posible error de captura. */
@@ -102,6 +103,7 @@ export class LogProgressPage implements ViewWillEnter {
   private readonly router = inject(Router);
   private readonly alerts = inject(AlertController);
   private readonly toasts = inject(ToastController);
+  private readonly celebrations = inject(CelebrationService);
   protected readonly i18n = inject(I18nService);
 
   protected readonly selectedId = signal<string | null>(null);
@@ -193,6 +195,8 @@ export class LogProgressPage implements ViewWillEnter {
       await t.present();
       this.weightText.set('');
       await this.router.navigateByUrl(`/challenges/${id}/progress`, { replaceUrl: true });
+      // Los puntos e insignias se calculan en la misma transacción del registro: si hubo logro, se celebra ya.
+      void this.celebrations.check();
     } catch (e) {
       this.errorKey.set(errorToMessageKey(e));
     } finally {

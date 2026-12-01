@@ -2,6 +2,21 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.4.0] - 2026-12-01
+
+### Agregado
+
+- Puntos automáticos al registrar peso: registro diario (o semanal), semana completa, mitad del objetivo y objetivo
+  alcanzado. Registrar dos veces el mismo día no suma, y corregir o borrar un registro ajusta los puntos.
+- Clasificación por reto con podio, tu lugar, % de avance, puntos y constancia. Se actualiza en vivo en los demás
+  teléfonos (Realtime) y nunca muestra kilos de quien no los compartió.
+- Insignias: primer paso, semana completa, racha de 30 días, mitad del camino, objetivo cumplido, campeón del reto
+  y constante. Se ven en el Perfil y en «Mi progreso».
+- Celebraciones a pantalla completa con confeti al ganar una insignia y al terminar un reto (con tu lugar final).
+- Cierre automático: al pasar la fecha de fin, la clasificación queda congelada y se avisa a cada participante.
+- «Mi progreso» muestra tus puntos, cómo los ganaste y tus insignias del reto.
+- `get_leaderboard` y 30 pruebas SQL nuevas.
+
 ## [0.3.0] - 2026-12-01
 
 ### Agregado

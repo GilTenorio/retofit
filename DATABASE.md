@@ -16,6 +16,7 @@ En `supabase/migrations/`, aplicadas en orden por nombre:
 | `20261201000400_challenges_api.sql` | API de retos (fase 2): crear, vista previa por código, unirse, aprobar, retirar, salir, roles, cancelar, listas, código de invitación y estados automáticos con pg_cron cada 30 min |
 | `20261201024603_advisor_fixes.sql` | Correcciones de `supabase db advisors`: `public_profiles` pasa de vista a la función `get_public_profiles()`, `search_path` fijo, `(select auth.uid())` en RLS, índices de llaves foráneas y una política por acción en `reward_rules` |
 | `20261201032222_progress_api.sql` | API de progreso (fase 3): `set_my_goal`, `unlock_goal`, `get_my_progress`; el objetivo ya no se escribe directo en la tabla |
+| `20261201035441_scoring_leaderboard.sql` | Fase 4: puntos e insignias automáticos al registrar peso, `get_leaderboard` con privacidad, cierre del reto con clasificación congelada |
 
 Nunca edites una migración ya aplicada en producción: crea una nueva con `npx supabase migration new <nombre>`.
 Antes de subir cambios corre `npx supabase db advisors` (con el stack local levantado) y corrige lo que reporte.
@@ -53,6 +54,34 @@ llama con `supabase.rpc(...)`.
 | `challenge_members.share_weight` / `share_weight_with_admin` | Mis opciones de privacidad; mostrar kilos al grupo solo si el reto lo permite |
 
 `insert`/`update` directos sobre `participant_goals` están revocados para `authenticated`: todo pasa por `set_my_goal`.
+
+## Puntos, insignias y clasificación (fase 4)
+
+Cada vez que se inserta, corrige o borra un registro de peso, el trigger `weight_records_scoring` llama a
+`recalculate_member_scoring(member)`, que recalcula de forma determinista los puntos automáticos a partir de los
+registros vigentes (no duplica y retira lo que ya no corresponde) y actualiza `challenge_members.total_points`.
+
+| Motivo | Cuándo |
+| --- | --- |
+| `weight_log` | Un registro por día (reto diario) o por semana lunes-domingo (reto semanal) |
+| `week_completed` | Diario: todos los días de esa semana que caen dentro del reto desde tu ingreso (mínimo 3). Semanal: registraste el día de pesaje |
+| `milestone` / `goal_reached` | Una sola vez, al llegar al 50 % / 100 % del objetivo |
+| `manual` | Ajuste del admin (fase 5); el recálculo no lo toca |
+
+Insignias (`user_achievements`, por reto): `first_step`, `week_completed`, `streak_30` (30 días seguidos),
+`halfway`, `goal_reached`; al cerrar el reto, `challenge_champion` (1.er lugar con avance o puntos) y `team_player`
+(constancia ≥ 80 %). Cada insignia nueva y cada cierre generan una notificación (`achievement_unlocked`,
+`challenge_finished`) que la app muestra como celebración y marca como leída.
+
+| Función | Qué hace |
+| --- | --- |
+| `get_leaderboard(challenge)` | Para participantes y admins: lugar, % de avance, puntos, constancia y si tiene objetivo. `weightChangeKg` solo para ti, para quien comparte sus kilos (si el reto lo permite) o para el admin autorizado |
+| `compute_challenge_ranking(challenge)` | Interna. Orden: criterio principal, el otro criterio, constancia, quien llegó antes a su marca y quien se unió antes |
+| `finalize_challenge_ranking(challenge)` | Interna. La llama `refresh_challenge_statuses` al terminar el reto: guarda `final_rank` (congelado), da insignias finales y avisa a cada participante |
+
+Constancia = días con registro / días transcurridos desde tu ingreso (semanas en retos semanales). Realtime:
+la app escucha `challenge_members` del reto abierto; cada recálculo cambia `updated_at`, así que la clasificación
+se refresca en los demás teléfonos en 1 a 2 segundos.
 
 ## Relaciones
 
@@ -133,6 +162,8 @@ El superadministrador **no** tiene una excepción: no ve datos de salud por serl
 | `progress-photos` | **No** | `<user_id>/archivo` | Solo el dueño (también es el único que lee) |
 
 ## Pruebas
+
+`supabase/tests/04_scoring.test.sql` agrega 30 aserciones de puntos (una vez por día, semana completa, hitos, borrar ajusta), insignias y avisos, privacidad de la clasificación, desempate y cierre congelado.
 
 `supabase/tests/03_progress.test.sql` agrega 25 aserciones de objetivos y registros (validaciones, bloqueo al iniciar, desbloqueo por el admin, auditoría, ventana de 7 días y de 48 h, borrado lógico, privacidad frente al admin, quien se une tarde).
 
