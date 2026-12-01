@@ -63,7 +63,7 @@ jobs:
         run: npm run build:pages
       - name: Verificar que no haya secretos en el build
         run: npm run check:secrets
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request'
