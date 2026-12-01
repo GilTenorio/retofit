@@ -2,18 +2,24 @@ import { Injectable, inject } from '@angular/core';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { AppNotification, Uuid } from '../../domain/entities';
 import { SupabaseService } from '../../core/supabase/supabase.service';
+import { LocalDbService } from '../../core/storage/local-db.service';
 import { NotificationListRow, mapNotification } from '../mappers/reward.mapper';
 
 /** Avisos dentro de la app. Solo se leen y se marcan como leídos; los crea el servidor. */
 @Injectable({ providedIn: 'root' })
 export class NotificationRepository {
   private readonly supabase = inject(SupabaseService);
+  private readonly localDb = inject(LocalDbService);
 
   private get db() {
     return this.supabase.client;
   }
 
   async list(userId: Uuid, limit = 50): Promise<AppNotification[]> {
+    return this.localDb.fresh(`notifications:${userId}`, () => this.fetchList(userId, limit));
+  }
+
+  private async fetchList(userId: Uuid, limit: number): Promise<AppNotification[]> {
     const { data, error } = await this.db
       .from('notifications')
       .select('id, type, payload, read_at, created_at')

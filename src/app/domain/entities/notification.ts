@@ -3,7 +3,7 @@ import { IsoDateTime, Uuid } from './common';
 /** Tipos de aviso que la app sabe mostrar. Los demás se muestran con un texto genérico. */
 export const NOTIFICATION_TYPES = [
   'member_requested', 'member_joined', 'membership_approved', 'goal_unlocked', 'achievement_unlocked', 'challenge_started',
-  'challenge_finished', 'reward_earned', 'reward_member_earned', 'reward_status',
+  'challenge_finished', 'reward_earned', 'reward_member_earned', 'reward_status', 'admin_handover',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

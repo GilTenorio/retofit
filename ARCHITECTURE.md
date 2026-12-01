@@ -62,6 +62,9 @@ Reglas:
 - **Rutas con hash** (`/#/tabs/home`): recargar cualquier pantalla no da 404 en Pages. Además se publica `404.html`.
 - `--base-href /<repo>/` en la compilación; el manifiesto usa rutas relativas (`start_url: "./"`, `scope: "./"`).
 - Service worker de Angular: precarga la app, carga diferida de imágenes, navegación `freshness`.
+- **Lectura sin conexión:** los repositorios leen con `LocalDbService.fresh(clave, consulta)`: van a la red y guardan
+  la respuesta en IndexedDB; si la red falla, devuelven la última copia. Así se ven sin internet tus retos, progreso,
+  clasificación, premios y avisos de lo último que abriste. Escribir sin conexión queda para la fase 8.
 - `PwaService` detecta versión nueva (`VERSION_READY`) y muestra el aviso "Actualizar"; detecta si la app ya está
   instalada (`display-mode: standalone` o `navigator.standalone` en iOS) y ofrece `beforeinstallprompt` cuando existe.
   La pantalla `/#/settings/install` da instrucciones para iPhone, iPad, Android, Windows y macOS.
@@ -71,7 +74,7 @@ Reglas:
 | # | Decisión |
 | --- | --- |
 | 1 | MVP de punta a punta primero, con modelo de datos y RLS completos desde el inicio. |
-| 2 | Lógica protegida en PostgreSQL (funciones + triggers); Edge Functions solo para exportar/eliminar cuenta. |
+| 2 | Lógica protegida en PostgreSQL (funciones + triggers). Exportar tus datos es una función SQL (`export_my_data`); solo eliminar la cuenta usa una Edge Function, porque necesita la llave secreta para borrar el usuario de Auth. |
 | 3 | Peso privado por defecto; compartir es opcional por reto; el admin no ve pesos sin autorización. |
 | 4 | Objetivo por reto, bloqueado al iniciar el reto; registros editables 48 h con auditoría. |
 | 5 | El admin elige un criterio principal (% de cumplimiento con tope 100 % o puntos). Ranking final congelado. |

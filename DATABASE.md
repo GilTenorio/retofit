@@ -18,6 +18,7 @@ En `supabase/migrations/`, aplicadas en orden por nombre:
 | `20261201032222_progress_api.sql` | API de progreso (fase 3): `set_my_goal`, `unlock_goal`, `get_my_progress`; el objetivo ya no se escribe directo en la tabla |
 | `20261201035441_scoring_leaderboard.sql` | Fase 4: puntos e insignias automáticos al registrar peso, `get_leaderboard` con privacidad, cierre del reto con clasificación congelada |
 | `20261201042319_rewards_engine.sql` | Fase 5: premios que se ganan solos, `save_reward`, asignación manual, estados de entrega, `list_challenge_rewards` y avisos nuevos |
+| `20261201045335_account_data.sql` | Fase 6: `export_my_data()`, `prepare_account_deletion()` y auditoría que tolera el borrado en cascada de una cuenta |
 
 Nunca edites una migración ya aplicada en producción: crea una nueva con `npx supabase migration new <nombre>`.
 Antes de subir cambios corre `npx supabase db advisors` (con el stack local levantado) y corrige lo que reporte.
@@ -116,6 +117,18 @@ Avisos nuevos en `notifications`: `reward_earned` (al ganador), `reward_member_e
 de avisos con un contador en vivo (Realtime sobre `notifications`, filtrado por usuario) y `reward_earned` además
 como celebración.
 
+## Tu cuenta: exportar y eliminar (fase 6)
+
+| Función | Quién | Qué hace |
+| --- | --- | --- |
+| `export_my_data()` | Cualquier usuario con sesión | Devuelve en JSON solo tus datos: cuenta, perfil, y por reto tu membresía, objetivo, pesos, medidas, hábitos, puntos y premios; además insignias y avisos. No incluye datos de otras personas |
+| `prepare_account_deletion(user)` | Solo `service_role` (Edge Function) | En cada reto donde eres admin pasa la administración (y la propiedad) a otro participante activo, prefiriendo a otro admin y luego al más antiguo, y le avisa (`admin_handover`). Si no queda nadie, cancela el reto y desactiva sus invitaciones |
+
+Eliminar la cuenta lo hace la Edge Function `delete-account` (`supabase/functions/delete-account`): valida la
+sesión del usuario, exige `{"confirm":"DELETE"}`, llama a `prepare_account_deletion`, borra sus archivos en los
+buckets `avatars` y `progress-photos` y elimina el usuario de Auth. Lo demás se borra en cascada (`profiles` →
+membresías, registros, puntos, premios ganados, avisos). La llave secreta solo existe dentro de la función.
+
 ## Relaciones
 
 Todo gira alrededor de `challenge_members`: la pertenencia de un usuario a un reto tiene el objetivo, los
@@ -195,6 +208,8 @@ El superadministrador **no** tiene una excepción: no ve datos de salud por serl
 | `progress-photos` | **No** | `<user_id>/archivo` | Solo el dueño (también es el único que lee) |
 
 ## Pruebas
+
+`supabase/tests/06_account.test.sql` agrega 19 aserciones de cuenta (la exportación solo trae tus datos, traspaso de admin y de propiedad, reto cancelado si queda vacío, borrado en cascada y clasificación después del borrado).
 
 `supabase/tests/05_rewards.test.sql` agrega 39 aserciones de premios (permisos, validaciones, condición cumplida al registrar, cantidad limitada, no se pierde un premio, asignación manual, estados de entrega, avisos, primer lugar al cerrar, borrado del admin).
 

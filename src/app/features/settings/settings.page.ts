@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonListHeader, IonNote,
-  IonSelect, IonSelectOption, IonTitle, IonToolbar, ToastController,
+  IonSelect, IonSelectOption, IonSpinner, IonTitle, IonToolbar, AlertController, ToastController,
 } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../core/auth/auth.service';
+import { AccountRepository } from '../../data/repositories/account.repository';
 import { APP_ENV } from '../../core/config/app-config';
 import { errorToMessageKey } from '../../core/errors/error-message';
 import { I18nService } from '../../core/i18n/i18n.service';
@@ -17,7 +18,7 @@ import { Locale, ThemePreference, WeightUnit } from '../../domain/entities';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent, IonList, IonListHeader, IonItem,
-    IonLabel, IonSelect, IonSelectOption, IonIcon, IonNote, TranslatePipe,
+    IonLabel, IonSelect, IonSelectOption, IonIcon, IonNote, IonSpinner, TranslatePipe,
   ],
   template: `
     <ion-header class="ion-no-border">
@@ -54,6 +55,26 @@ import { Locale, ThemePreference, WeightUnit } from '../../domain/entities';
         </ion-list>
 
         <ion-list inset="true">
+          <ion-list-header>{{ 'settings.account' | translate }}</ion-list-header>
+          <ion-item button detail="false" (click)="exportData()" [disabled]="busy() !== null" data-testid="export-data">
+            <ion-icon slot="start" name="download-outline" aria-hidden="true" />
+            <ion-label>
+              <h3>{{ 'settings.export' | translate }}</h3>
+              <p>{{ 'settings.exportHelp' | translate }}</p>
+            </ion-label>
+            @if (busy() === 'export') { <ion-spinner slot="end" name="crescent" /> }
+          </ion-item>
+          <ion-item button detail="false" (click)="deleteAccount()" [disabled]="busy() !== null" data-testid="delete-account">
+            <ion-icon slot="start" name="trash-outline" color="danger" aria-hidden="true" />
+            <ion-label color="danger">
+              <h3>{{ 'settings.delete' | translate }}</h3>
+              <p>{{ 'settings.deleteHelp' | translate }}</p>
+            </ion-label>
+            @if (busy() === 'delete') { <ion-spinner slot="end" name="crescent" /> }
+          </ion-item>
+        </ion-list>
+
+        <ion-list inset="true">
           <ion-list-header>{{ 'settings.about' | translate }}</ion-list-header>
           <ion-item button detail="true" routerLink="/settings/install">
             <ion-icon slot="start" name="download-outline" aria-hidden="true" />
@@ -72,7 +93,69 @@ export class SettingsPage {
   protected readonly i18n = inject(I18nService);
   protected readonly theme = inject(ThemeService);
   private readonly toasts = inject(ToastController);
+  private readonly alerts = inject(AlertController);
+  private readonly account = inject(AccountRepository);
   protected readonly version = inject(APP_ENV).appVersion;
+  protected readonly busy = signal<'export' | 'delete' | null>(null);
+
+  /** Descarga un JSON con todo lo mío. */
+  async exportData(): Promise<void> {
+    this.busy.set('export');
+    try {
+      const data = await this.account.exportMyData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `retofit-mis-datos-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      await this.toast('settings.exported', 'success');
+    } catch (e) {
+      await this.toast(errorToMessageKey(e), 'danger');
+    } finally {
+      this.busy.set(null);
+    }
+  }
+
+  /** Pide escribir la palabra de confirmación y elimina la cuenta para siempre. */
+  async deleteAccount(): Promise<void> {
+    const word = this.i18n.instant('settings.deleteWord');
+    const alert = await this.alerts.create({
+      header: this.i18n.instant('settings.deleteTitle'),
+      message: this.i18n.instant('settings.deleteConfirm', { word }),
+      inputs: [{ name: 'word', type: 'text', placeholder: word, attributes: { autocapitalize: 'characters', 'aria-label': word } }],
+      buttons: [
+        { text: this.i18n.instant('common.cancel'), role: 'cancel' },
+        { text: this.i18n.instant('settings.deleteButton'), role: 'confirm', cssClass: 'alert-danger' },
+      ],
+    });
+    await alert.present();
+    const { role, data } = await alert.onDidDismiss();
+    if (role !== 'confirm') return;
+    const typed = String((data as { values?: { word?: string } } | undefined)?.values?.word ?? '').trim().toUpperCase();
+    if (typed !== word.toUpperCase()) {
+      await this.toast('settings.deleteMismatch', 'warning');
+      return;
+    }
+    this.busy.set('delete');
+    try {
+      await this.account.deleteMyAccount();
+      await this.auth.signOut();
+      await this.toast('settings.deleted', 'success');
+    } catch (e) {
+      await this.toast(errorToMessageKey(e), 'danger');
+    } finally {
+      this.busy.set(null);
+    }
+  }
+
+  private async toast(key: string, color: string): Promise<void> {
+    const t = await this.toasts.create({ message: this.i18n.instant(key), duration: 3000, color, position: 'top' });
+    await t.present();
+  }
 
   async setLocale(locale: Locale): Promise<void> {
     this.i18n.use(locale);

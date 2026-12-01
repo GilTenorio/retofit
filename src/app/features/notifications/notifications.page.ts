@@ -24,6 +24,7 @@ const ICONS: Record<AppNotification['type'], string> = {
   reward_earned: 'gift-outline',
   reward_member_earned: 'gift-outline',
   reward_status: 'cube-outline',
+  admin_handover: 'shield-checkmark-outline',
   other: 'notifications-outline',
 };
 

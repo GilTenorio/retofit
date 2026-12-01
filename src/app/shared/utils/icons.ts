@@ -67,6 +67,7 @@ import {
   shirtOutline,
   barbellOutline,
   airplaneOutline,
+  trashOutline,
 } from 'ionicons/icons';
 
 /** Registra solo los iconos usados (Ionicons) para no cargar todo el set. */
@@ -139,5 +140,6 @@ export function registerAppIcons(): void {
     shirtOutline,
     barbellOutline,
     airplaneOutline,
+    trashOutline,
   });
 }

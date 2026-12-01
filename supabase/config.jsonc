@@ -465,6 +465,11 @@
     // },
   },
 
+  // Edge Functions. delete-account verifica la sesión dentro de la función (compatible con las llaves nuevas).
+  "functions": {
+    "delete-account": { "verify_jwt": false }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

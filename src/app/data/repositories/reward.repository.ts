@@ -20,11 +20,11 @@ export class RewardRepository {
   }
 
   async list(challengeId: Uuid): Promise<ChallengeRewards> {
-    const { data, error } = await this.db.rpc('list_challenge_rewards', { p_challenge_id: challengeId });
-    if (error) throw error;
-    const rewards = mapChallengeRewards(data as ChallengeRewardsJson);
-    void this.localDb.setCached(cacheKey(challengeId), rewards);
-    return rewards;
+    return this.localDb.fresh(cacheKey(challengeId), async () => {
+      const { data, error } = await this.db.rpc('list_challenge_rewards', { p_challenge_id: challengeId });
+      if (error) throw error;
+      return mapChallengeRewards(data as ChallengeRewardsJson);
+    });
   }
 
   cached(challengeId: Uuid): Promise<ChallengeRewards | null> {

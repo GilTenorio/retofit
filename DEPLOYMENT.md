@@ -37,8 +37,20 @@ En **SQL Editor**, abre y ejecuta, **en este orden**, el contenido de cada archi
 6. `20261201032222_progress_api.sql`
 7. `20261201035441_scoring_leaderboard.sql`
 8. `20261201042319_rewards_engine.sql`
+9. `20261201045335_account_data.sql`
 
 Verifica en **Table Editor** que aparezcan las 17 tablas con el candado de RLS activado.
+
+### Edge Function para eliminar la cuenta
+
+La opción «Eliminar mi cuenta» usa la función `delete-account`. Publícala una vez (y cada vez que cambie):
+
+```bash
+npx supabase functions deploy delete-account --no-verify-jwt --project-ref <tu-project-ref>
+```
+
+`--no-verify-jwt` es intencional: la función valida la sesión ella misma con `/auth/v1/user`. Usa las variables
+`SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` que Supabase ya inyecta; **no** las agregues al repositorio ni a GitHub.
 
 ## 3. Configurar la autenticación
 

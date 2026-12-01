@@ -290,7 +290,8 @@ export const ES_MX = {
       achievement_unlocked: 'Nueva insignia: {{badge}}.', challenge_started: '¡Empezó {{challenge}}! Registra tu peso.',
       challenge_finished: 'Terminó {{challenge}}: quedaste en el lugar {{rank}} de {{participants}}.',
       reward_earned: '¡Ganaste «{{reward}}» en {{challenge}}!', reward_member_earned: '{{member}} ganó «{{reward}}» en {{challenge}}.',
-      reward_status: 'Tu premio «{{reward}}» ahora está: {{status}}.', other: 'Tienes un aviso nuevo.',
+      reward_status: 'Tu premio «{{reward}}» ahora está: {{status}}.',
+      admin_handover: 'Ahora administras {{challenge}}: quien lo administraba eliminó su cuenta.', other: 'Tienes un aviso nuevo.',
     },
   },
   log: {
@@ -309,7 +310,14 @@ export const ES_MX = {
   settings: {
     title: 'Configuración', language: 'Idioma', theme: 'Tema', themeSystem: 'Automático', themeLight: 'Claro', themeDark: 'Oscuro',
     unit: 'Unidad de peso', kg: 'Kilogramos (kg)', lb: 'Libras (lb)', install: 'Instalar la app', version: 'Versión {{version}}',
-    about: 'Acerca de',
+    about: 'Acerca de', account: 'Tu cuenta',
+    export: 'Descargar mis datos', exportHelp: 'Un archivo JSON con tu perfil, retos, pesos, puntos y premios.',
+    exported: 'Listo: revisa tus descargas.',
+    delete: 'Eliminar mi cuenta', deleteHelp: 'Borra tu cuenta y tus datos para siempre.',
+    deleteTitle: '¿Eliminar tu cuenta?', deleteWord: 'ELIMINAR', deleteButton: 'Eliminar para siempre',
+    deleteConfirm: 'Se borran tu perfil, tus registros de peso, puntos, insignias y premios. No se puede deshacer. Si administras un reto, pasará a otra persona del grupo. Escribe {{word}} para confirmar.',
+    deleteMismatch: 'No escribiste la palabra de confirmación. Tu cuenta sigue activa.',
+    deleted: 'Tu cuenta se eliminó. Gracias por usar RetoFit.',
   },
   pwa: {
     updateAvailable: 'Hay una nueva versión de RetoFit.', update: 'Actualizar',

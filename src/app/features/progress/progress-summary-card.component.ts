@@ -33,7 +33,7 @@ import { displayWeight } from './weight-format';
         </div>
       </a>
       <ion-button size="small" routerLink="/log" [queryParams]="{ challenge: c.id }">
-        <ion-icon slot="start" name="scale-outline" />{{ 'home.logNow' | translate }}
+        <ion-icon aria-hidden="true" slot="start" name="scale-outline" />{{ 'home.logNow' | translate }}
       </ion-button>
     </article>
   `,

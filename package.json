@@ -1,6 +1,6 @@
 {
   "name": "retofit",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "scripts": {
     "env": "node scripts/generate-env.mjs",
     "prestart": "npm run env",
@@ -13,7 +13,8 @@
     "test:watch": "ng test",
     "test:db": "bash supabase/local/reset.sh",
     "check:secrets": "node scripts/check-secrets.mjs",
-    "icons": "python3 scripts/generate-icons.py"
+    "icons": "python3 scripts/generate-icons.py",
+    "e2e": "playwright test -c e2e/playwright.config.ts"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
@@ -41,7 +42,9 @@
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
+    "@axe-core/playwright": "^4.10.2",
     "@capacitor/cli": "^8.6.3",
+    "@playwright/test": "1.63.0",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",

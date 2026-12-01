@@ -34,8 +34,17 @@ export class ChallengesStore {
     });
   }
 
+  private inFlight: Promise<void> | null = null;
+
+  /** Carga la lista (o espera la carga en curso, para que nadie lea `items` todavía vacío). */
   async load(force = false): Promise<void> {
-    if (this.loading() || (!force && this._items() !== null)) return;
+    if (this.inFlight) return this.inFlight;
+    if (!force && this._items() !== null) return;
+    this.inFlight = this.fetch().finally(() => (this.inFlight = null));
+    return this.inFlight;
+  }
+
+  private async fetch(): Promise<void> {
     this.loading.set(true);
     this.errorKey.set(null);
     try {

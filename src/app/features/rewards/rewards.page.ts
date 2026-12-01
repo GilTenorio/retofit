@@ -60,7 +60,7 @@ import { conditionText, remainingText, valueText } from './reward-format';
             @if (d.isAdmin && d.status !== 'cancelled') {
               <ion-button expand="block" fill="outline" class="add" [routerLink]="['/challenges', d.challengeId, 'rewards', 'new']"
                 data-testid="reward-add">
-                <ion-icon slot="start" name="add" />{{ 'rewards.add' | translate }}
+                <ion-icon aria-hidden="true" slot="start" name="add" />{{ 'rewards.add' | translate }}
               </ion-button>
             }
 
@@ -75,7 +75,7 @@ import { conditionText, remainingText, valueText } from './reward-format';
               @let left = remaining(r);
               <article class="card reward" [class.won]="mine" data-testid="reward-card">
                 <div class="head">
-                  <span class="icon" aria-hidden="true"><ion-icon [name]="r.icon" /></span>
+                  <span class="icon" aria-hidden="true"><ion-icon aria-hidden="true" [name]="r.icon" /></span>
                   <div class="title">
                     <h3>{{ r.name }}</h3>
                     <p class="muted">{{ 'rewards.types.' + r.type | translate }}@if (value(r); as v) { · {{ 'rewards.value' | translate: { value: v } }} }</p>
@@ -83,7 +83,7 @@ import { conditionText, remainingText, valueText } from './reward-format';
                   @if (d.isAdmin) {
                     <ion-button fill="clear" size="small" [routerLink]="['/challenges', d.challengeId, 'rewards', r.id]"
                       [attr.aria-label]="'rewards.edit' | translate" data-testid="reward-edit">
-                      <ion-icon slot="icon-only" name="create-outline" />
+                      <ion-icon aria-hidden="true" slot="icon-only" name="create-outline" />
                     </ion-button>
                   }
                 </div>
@@ -99,7 +99,7 @@ import { conditionText, remainingText, valueText } from './reward-format';
                     <ion-badge [color]="statusColor(mine.status)">{{ 'rewards.status.' + mine.status | translate }}</ion-badge></p>
                 } @else if (prog && d.me && left > 0 && d.status !== 'finished') {
                   <div class="progress" data-testid="reward-progress">
-                    <div class="bar" role="progressbar" [attr.aria-valuenow]="pct(prog.ratio)" aria-valuemin="0" aria-valuemax="100">
+                    <div class="bar" role="progressbar" [attr.aria-label]="r.name" [attr.aria-valuenow]="pct(prog.ratio)" aria-valuemin="0" aria-valuemax="100">
                       <span [style.width.%]="pct(prog.ratio)"></span>
                     </div>
                     <p>{{ remainingLabel(prog, d) }}</p>
@@ -131,7 +131,7 @@ import { conditionText, remainingText, valueText } from './reward-format';
 
                 @if (d.isAdmin && left > 0 && d.status !== 'cancelled') {
                   <ion-button size="small" fill="clear" class="assign" (click)="assign(r)" data-testid="reward-assign">
-                    <ion-icon slot="start" name="person-add-outline" />{{ 'rewards.assign' | translate }}
+                    <ion-icon aria-hidden="true" slot="start" name="person-add-outline" />{{ 'rewards.assign' | translate }}
                   </ion-button>
                 }
               </article>
@@ -154,7 +154,7 @@ import { conditionText, remainingText, valueText } from './reward-format';
     .reward.won { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--rf-gold) 70%, transparent); }
     .head { display: flex; align-items: center; gap: 12px; }
     .icon { width: 46px; height: 46px; flex: none; border-radius: 14px; display: grid; place-items: center; font-size: 1.5rem;
-      background: color-mix(in srgb, var(--rf-gold) 18%, transparent); color: var(--rf-gold); }
+      background: color-mix(in srgb, var(--rf-gold) 18%, transparent); color: var(--rf-gold-text); }
     .title { flex: 1; min-width: 0; }
     .title h3 { margin: 0; font-size: 1.05rem; font-weight: 700; }
     .title p { margin: 2px 0 0; font-size: 0.85rem; }
@@ -162,7 +162,7 @@ import { conditionText, remainingText, valueText } from './reward-format';
     .cond { margin: 4px 0 0; display: flex; gap: 6px; align-items: center; font-weight: 600; }
     .cond ion-icon { color: var(--ion-color-primary); flex: none; }
     .meta { margin: 0; font-size: 0.85rem; }
-    .mine { margin: 6px 0 0; display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--rf-gold); flex-wrap: wrap; }
+    .mine { margin: 6px 0 0; display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--rf-gold-text); flex-wrap: wrap; }
     .progress { margin-top: 6px; }
     .progress p { margin: 6px 0 0; font-size: 0.9rem; font-weight: 600; }
     .bar { height: 8px; border-radius: 4px; background: rgba(var(--ion-color-medium-rgb), 0.2); overflow: hidden; }

@@ -295,7 +295,8 @@ export const EN: DeepStringRecord<typeof ES_MX> = {
       achievement_unlocked: 'New badge: {{badge}}.', challenge_started: '{{challenge}} has started! Log your weight.',
       challenge_finished: '{{challenge}} ended: you finished in place {{rank}} of {{participants}}.',
       reward_earned: 'You won "{{reward}}" in {{challenge}}!', reward_member_earned: '{{member}} won "{{reward}}" in {{challenge}}.',
-      reward_status: 'Your reward "{{reward}}" is now: {{status}}.', other: 'You have a new notification.',
+      reward_status: 'Your reward "{{reward}}" is now: {{status}}.',
+      admin_handover: 'You now run {{challenge}}: its previous admin deleted their account.', other: 'You have a new notification.',
     },
   },
   log: {
@@ -314,7 +315,14 @@ export const EN: DeepStringRecord<typeof ES_MX> = {
   settings: {
     title: 'Settings', language: 'Language', theme: 'Theme', themeSystem: 'Automatic', themeLight: 'Light', themeDark: 'Dark',
     unit: 'Weight unit', kg: 'Kilograms (kg)', lb: 'Pounds (lb)', install: 'Install the app', version: 'Version {{version}}',
-    about: 'About',
+    about: 'About', account: 'Your account',
+    export: 'Download my data', exportHelp: 'A JSON file with your profile, challenges, weights, points and rewards.',
+    exported: 'Done: check your downloads.',
+    delete: 'Delete my account', deleteHelp: 'Deletes your account and your data forever.',
+    deleteTitle: 'Delete your account?', deleteWord: 'DELETE', deleteButton: 'Delete forever',
+    deleteConfirm: 'Your profile, weight records, points, badges and rewards will be deleted. This cannot be undone. If you run a challenge, another group member will take over. Type {{word}} to confirm.',
+    deleteMismatch: "You didn't type the confirmation word. Your account is still active.",
+    deleted: 'Your account was deleted. Thanks for using RetoFit.',
   },
   pwa: {
     updateAvailable: 'A new version of RetoFit is available.', update: 'Update',

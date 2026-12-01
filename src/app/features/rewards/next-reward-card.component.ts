@@ -14,7 +14,7 @@ import { remainingText } from './reward-format';
   imports: [RouterLink, TranslatePipe, IonIcon],
   template: `
     <a class="card next" routerLink="/tabs/rewards" [queryParams]="{ challenge: challengeId() }" data-testid="next-reward">
-      <span class="icon" aria-hidden="true"><ion-icon [name]="reward().icon" /></span>
+      <span class="icon" aria-hidden="true"><ion-icon aria-hidden="true" [name]="reward().icon" /></span>
       <div class="text">
         <p class="kicker">{{ 'rewards.next' | translate }}</p>
         <h3>{{ reward().name }}</h3>
@@ -28,9 +28,9 @@ import { remainingText } from './reward-format';
   styles: `
     .next { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; margin-bottom: 12px; }
     .icon { width: 52px; height: 52px; flex: none; border-radius: 16px; display: grid; place-items: center; font-size: 1.6rem;
-      background: color-mix(in srgb, var(--rf-gold) 18%, transparent); color: var(--rf-gold); }
+      background: color-mix(in srgb, var(--rf-gold) 18%, transparent); color: var(--rf-gold-text); }
     .text { flex: 1; min-width: 0; }
-    .kicker { margin: 0; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--rf-gold); }
+    .kicker { margin: 0; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--rf-gold-text); }
     h3 { margin: 2px 0 6px; font-size: 1rem; font-weight: 700; }
     .bar { height: 6px; border-radius: 3px; background: rgba(var(--ion-color-medium-rgb), 0.2); overflow: hidden; }
     .bar span { display: block; height: 100%; background: var(--rf-gold); border-radius: 3px; }

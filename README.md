@@ -4,7 +4,7 @@ Aplicación web progresiva (PWA) para organizar **retos grupales de pérdida de 
 registro de avances, clasificaciones justas y recompensas personalizables. Se instala desde el navegador en
 iPhone, Android, Windows y macOS, sin tiendas de aplicaciones.
 
-> Estado: **fase 5 de 6 del MVP** (premios que se ganan solos, editor de premios para el admin, entregas y avisos dentro de la app). Ver [ROADMAP.md](ROADMAP.md).
+> Estado: **MVP completo (fase 6 de 6)**: lectura sin conexión, descargar tus datos, eliminar tu cuenta, mejor contraste y pruebas E2E en Chromium y WebKit. Lo siguiente es la fase 7 (hábitos y medidas). Ver [ROADMAP.md](ROADMAP.md).
 
 ## Principios
 

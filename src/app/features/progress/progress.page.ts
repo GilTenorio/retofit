@@ -70,7 +70,7 @@ const RANGES: ChartRange[] = ['d7', 'd30', 'd90', 'all'];
               <p>{{ 'goal.missing' | translate }}</p>
               @if (canChange()) {
                 <ion-button [routerLink]="['/challenges', id(), 'goal']" data-testid="set-goal">
-                  <ion-icon slot="start" name="flag-outline" />{{ 'goal.set' | translate }}
+                  <ion-icon aria-hidden="true" slot="start" name="flag-outline" />{{ 'goal.set' | translate }}
                 </ion-button>
               }
             </section>
@@ -97,7 +97,7 @@ const RANGES: ChartRange[] = ['d7', 'd30', 'd90', 'all'];
             <div class="goal-row">
               <span>{{ 'progress.start' | translate }} <strong>{{ w(p.goal.startWeightKg) }}</strong> → {{ 'progress.target' | translate }} <strong>{{ w(p.goal.targetWeightKg) }} {{ unit() }}</strong></span>
               <ion-button fill="clear" size="small" [routerLink]="['/challenges', id(), 'goal']">
-                @if (p.goal.lockedAt) { <ion-icon slot="start" name="lock-closed-outline" /> }
+                @if (p.goal.lockedAt) { <ion-icon aria-hidden="true" slot="start" name="lock-closed-outline" /> }
                 {{ (p.goal.lockedAt ? 'challengeDetail.myGoal' : 'goal.edit') | translate }}
               </ion-button>
             </div>
@@ -153,7 +153,7 @@ const RANGES: ChartRange[] = ['d7', 'd30', 'd90', 'all'];
             <h3>{{ 'badges.title' | translate }}</h3>
             <rf-badge-grid [earned]="badges()" />
             <ion-button fill="clear" size="small" routerLink="/tabs/leaderboard" [queryParams]="{ challenge: id() }">
-              <ion-icon slot="start" name="podium-outline" />{{ 'leaderboard.title' | translate }}
+              <ion-icon aria-hidden="true" slot="start" name="podium-outline" />{{ 'leaderboard.title' | translate }}
             </ion-button>
           </section>
 
@@ -178,7 +178,7 @@ const RANGES: ChartRange[] = ['d7', 'd30', 'd90', 'all'];
         @if (c.status === 'active') {
           <ion-fab slot="fixed" vertical="bottom" horizontal="end">
             <ion-fab-button [routerLink]="['/log']" [queryParams]="{ challenge: id() }" [attr.aria-label]="'progress.logWeight' | translate" data-testid="log-fab">
-              <ion-icon name="add" />
+              <ion-icon aria-hidden="true" name="add" />
             </ion-fab-button>
           </ion-fab>
         }
@@ -199,7 +199,7 @@ const RANGES: ChartRange[] = ['d7', 'd30', 'd90', 'all'];
     .stats div { display: flex; flex-direction: column; gap: 2px; }
     .stats span { font-size: 0.8rem; }
     .stats strong { font-size: 1.1rem; }
-    .reached { display: flex; gap: 8px; align-items: center; justify-content: center; font-weight: 700; color: var(--rf-gold); margin: 0 0 12px; }
+    .reached { display: flex; gap: 8px; align-items: center; justify-content: center; font-weight: 700; color: var(--rf-gold-text); margin: 0 0 12px; }
     .goal-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: -4px 4px 12px; font-size: 0.9rem; flex-wrap: wrap; }
     .chart-card ion-segment { margin-bottom: 12px; }
     .chart-empty { text-align: center; padding: 32px 8px; margin: 0; }

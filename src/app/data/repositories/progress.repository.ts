@@ -20,11 +20,11 @@ export class ProgressRepository {
   }
 
   async getMine(challengeId: Uuid): Promise<MyProgress> {
-    const { data, error } = await this.db.rpc('get_my_progress', { p_challenge_id: challengeId });
-    if (error) throw error;
-    const progress = mapMyProgress(challengeId, data as MyProgressJson);
-    void this.localDb.setCached(cacheKey(challengeId), progress);
-    return progress;
+    return this.localDb.fresh(cacheKey(challengeId), async () => {
+      const { data, error } = await this.db.rpc('get_my_progress', { p_challenge_id: challengeId });
+      if (error) throw error;
+      return mapMyProgress(challengeId, data as MyProgressJson);
+    });
   }
 
   cachedMine(challengeId: Uuid): Promise<MyProgress | null> {

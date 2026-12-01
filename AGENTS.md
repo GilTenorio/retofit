@@ -41,5 +41,20 @@ npm run test:db          # requiere PostgreSQL local
 npm run build:pages && npm run check:secrets
 ```
 
+### Pruebas E2E (Playwright, Chromium y WebKit)
+
+```bash
+npx supabase start && npx supabase db reset          # stack local con el seed (ana/beto/carla/dario@demo.local, Demo1234)
+eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|SERVICE_ROLE_KEY)=')"
+SUPABASE_URL=$API_URL SUPABASE_ANON_KEY=$PUBLISHABLE_KEY BASE_HREF=/retofit/ npm run build:pages
+E2E_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY npm run e2e    # --project chromium para correr solo uno
+```
+
+- La llave de servicio es la de demostración del stack local; nunca la de producción.
+- Ionic deja páginas ocultas en el DOM: usa el helper `visible()` de `e2e/helpers.ts`.
+- `e2e/a11y.spec.ts` revisa con axe las pantallas principales; los íconos decorativos llevan `aria-hidden="true"`
+  y las barras de avance un `aria-label`.
+- En CI el job «Pruebas E2E» corre en cada push y bloquea la publicación si falla (sube el reporte como artefacto).
+
 - Desde la fase 4, Gil pidió publicar cada fase directo en `main` (sin pull request), después de pasar pruebas,
   `npx supabase db advisors` y la prueba E2E. Aplica la migración nueva a Supabase antes de subir a `main`.

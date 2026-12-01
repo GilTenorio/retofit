@@ -22,10 +22,10 @@ import { ChallengesStore } from './challenges.store';
         <ion-title>{{ 'challenges.title' | translate }}</ion-title>
         <ion-buttons slot="end">
           <ion-button routerLink="/join" [attr.aria-label]="'challenges.join' | translate">
-            <ion-icon slot="icon-only" name="enter-outline" />
+            <ion-icon aria-hidden="true" slot="icon-only" name="enter-outline" />
           </ion-button>
           <ion-button routerLink="/challenges/new" [attr.aria-label]="'challenges.create' | translate">
-            <ion-icon slot="icon-only" name="add" />
+            <ion-icon aria-hidden="true" slot="icon-only" name="add" />
           </ion-button>
         </ion-buttons>
       </ion-toolbar>
@@ -58,8 +58,8 @@ import { ChallengesStore } from './challenges.store';
         } @else if (store.items()!.length === 0) {
           <rf-empty-state icon="flag-outline" [title]="'challenges.emptyTitle' | translate" [message]="'challenges.emptyBody' | translate">
             <div class="actions">
-              <ion-button routerLink="/challenges/new"><ion-icon slot="start" name="add" />{{ 'challenges.create' | translate }}</ion-button>
-              <ion-button fill="outline" routerLink="/join"><ion-icon slot="start" name="enter-outline" />{{ 'challenges.join' | translate }}</ion-button>
+              <ion-button routerLink="/challenges/new"><ion-icon aria-hidden="true" slot="start" name="add" />{{ 'challenges.create' | translate }}</ion-button>
+              <ion-button fill="outline" routerLink="/join"><ion-icon aria-hidden="true" slot="start" name="enter-outline" />{{ 'challenges.join' | translate }}</ion-button>
             </div>
           </rf-empty-state>
         } @else {
@@ -78,8 +78,8 @@ import { ChallengesStore } from './challenges.store';
           </div>
 
           <div class="actions bottom">
-            <ion-button expand="block" routerLink="/challenges/new"><ion-icon slot="start" name="add" />{{ 'challenges.create' | translate }}</ion-button>
-            <ion-button expand="block" fill="outline" routerLink="/join"><ion-icon slot="start" name="enter-outline" />{{ 'challenges.join' | translate }}</ion-button>
+            <ion-button expand="block" routerLink="/challenges/new"><ion-icon aria-hidden="true" slot="start" name="add" />{{ 'challenges.create' | translate }}</ion-button>
+            <ion-button expand="block" fill="outline" routerLink="/join"><ion-icon aria-hidden="true" slot="start" name="enter-outline" />{{ 'challenges.join' | translate }}</ion-button>
           </div>
         }
       </div>

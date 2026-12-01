@@ -50,3 +50,7 @@ src/environments/environment.generated.ts
 # Supabase CLI
 supabase/.branches
 supabase/.temp
+
+# Pruebas E2E
+/test-results/
+/playwright-report/

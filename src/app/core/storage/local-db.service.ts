@@ -44,6 +44,24 @@ export class LocalDbService {
     }
   }
 
+  /**
+   * Lectura sin conexión: pide el dato al servidor y lo guarda; si no hay red, devuelve la última copia.
+   * Otros errores (permisos, datos inválidos) se propagan aunque exista copia.
+   */
+  async fresh<T>(key: string, fetcher: () => Promise<T>): Promise<T> {
+    try {
+      const value = await fetcher();
+      void this.setCached(key, value);
+      return value;
+    } catch (e) {
+      if (isNetworkError(e)) {
+        const cached = await this.getCached<T>(key);
+        if (cached !== null) return cached;
+      }
+      throw e;
+    }
+  }
+
   async setCached(key: string, value: unknown): Promise<void> {
     try {
       await (await this.db()).put('cache', { key, value, savedAt: new Date().toISOString() });
@@ -60,4 +78,11 @@ export class LocalDbService {
       // Ignorado: si no se pudo abrir, no hay nada que borrar.
     }
   }
+}
+
+/** ¿El error es por falta de red (no por permisos ni validación)? */
+export function isNetworkError(e: unknown): boolean {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return true;
+  const message = String((e as { message?: unknown } | null)?.message ?? e ?? '').toLowerCase();
+  return message.includes('failed to fetch') || message.includes('network') || message.includes('load failed') || message.includes('fetch');
 }

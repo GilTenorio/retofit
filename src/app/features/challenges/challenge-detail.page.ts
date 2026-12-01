@@ -36,7 +36,7 @@ const POINT_KEYS: (keyof PointsConfig)[] = ['weightLog', 'weekCompleted', 'miles
         @if (isAdmin() && canEdit()) {
           <ion-buttons slot="end">
             <ion-button [routerLink]="['/challenges', id(), 'edit']" [attr.aria-label]="'challengeDetail.edit' | translate">
-              <ion-icon slot="icon-only" name="create-outline" />
+              <ion-icon aria-hidden="true" slot="icon-only" name="create-outline" />
             </ion-button>
           </ion-buttons>
         }
@@ -67,7 +67,7 @@ const POINT_KEYS: (keyof PointsConfig)[] = ['weightLog', 'weekCompleted', 'miles
             <strong>{{ label().key | translate: label().params }}</strong>
             @if (c.status === 'active') {
               <span class="muted">{{ 'challenges.dayOf' | translate: { day: dayNumber(), total: timeline().totalDays } }}</span>
-              <ion-progress-bar [value]="timeline().elapsedPercent / 100" />
+              <ion-progress-bar [value]="timeline().elapsedPercent / 100" [attr.aria-label]="label().key | translate: label().params" />
             }
           </section>
 
@@ -78,20 +78,20 @@ const POINT_KEYS: (keyof PointsConfig)[] = ['weightLog', 'weekCompleted', 'miles
           @if (myStatus() === 'active') {
             <div class="my-links">
               <ion-button expand="block" [routerLink]="['/challenges', id(), 'progress']" data-testid="my-progress">
-                <ion-icon slot="start" name="stats-chart-outline" />{{ 'challengeDetail.myProgress' | translate }}
+                <ion-icon aria-hidden="true" slot="start" name="stats-chart-outline" />{{ 'challengeDetail.myProgress' | translate }}
               </ion-button>
               @if (c.status === 'active') {
                 <ion-button expand="block" fill="outline" routerLink="/log" [queryParams]="{ challenge: id() }">
-                  <ion-icon slot="start" name="scale-outline" />{{ 'progress.logWeight' | translate }}
+                  <ion-icon aria-hidden="true" slot="start" name="scale-outline" />{{ 'progress.logWeight' | translate }}
                 </ion-button>
               } @else if (canEdit()) {
                 <ion-button expand="block" fill="outline" [routerLink]="['/challenges', id(), 'goal']">
-                  <ion-icon slot="start" name="flag-outline" />{{ 'challengeDetail.myGoal' | translate }}
+                  <ion-icon aria-hidden="true" slot="start" name="flag-outline" />{{ 'challengeDetail.myGoal' | translate }}
                 </ion-button>
               }
               <ion-button expand="block" fill="clear" class="full" routerLink="/tabs/rewards" [queryParams]="{ challenge: id() }"
                 data-testid="challenge-rewards">
-                <ion-icon slot="start" name="gift-outline" />{{ 'challengeDetail.rewards' | translate }}
+                <ion-icon aria-hidden="true" slot="start" name="gift-outline" />{{ 'challengeDetail.rewards' | translate }}
               </ion-button>
             </div>
           }
@@ -105,10 +105,10 @@ const POINT_KEYS: (keyof PointsConfig)[] = ['weightLog', 'weekCompleted', 'miles
                 <ion-icon name="copy-outline" aria-hidden="true" />
               </button>
               <div class="invite-actions">
-                <ion-button (click)="share()"><ion-icon slot="start" name="share-social-outline" />{{ 'challengeDetail.share' | translate }}</ion-button>
-                <ion-button fill="outline" (click)="copy(inviteLink())"><ion-icon slot="start" name="link-outline" />{{ 'challengeDetail.copyLink' | translate }}</ion-button>
+                <ion-button (click)="share()"><ion-icon aria-hidden="true" slot="start" name="share-social-outline" />{{ 'challengeDetail.share' | translate }}</ion-button>
+                <ion-button fill="outline" (click)="copy(inviteLink())"><ion-icon aria-hidden="true" slot="start" name="link-outline" />{{ 'challengeDetail.copyLink' | translate }}</ion-button>
               </div>
-              <ion-button fill="clear" size="small" (click)="regenerate()"><ion-icon slot="start" name="refresh-outline" />{{ 'challengeDetail.regenerate' | translate }}</ion-button>
+              <ion-button fill="clear" size="small" (click)="regenerate()"><ion-icon aria-hidden="true" slot="start" name="refresh-outline" />{{ 'challengeDetail.regenerate' | translate }}</ion-button>
             </section>
           }
 
@@ -124,7 +124,7 @@ const POINT_KEYS: (keyof PointsConfig)[] = ['weightLog', 'weekCompleted', 'miles
                   <ion-button slot="end" size="small" (click)="approve(m)" [disabled]="busy()">{{ 'challengeDetail.approve' | translate }}</ion-button>
                   <ion-button slot="end" size="small" fill="clear" color="danger" (click)="reject(m)" [disabled]="busy()"
                     [attr.aria-label]="'challengeDetail.reject' | translate">
-                    <ion-icon slot="icon-only" name="close" />
+                    <ion-icon aria-hidden="true" slot="icon-only" name="close" />
                   </ion-button>
                 </ion-item>
               }
@@ -182,7 +182,7 @@ const POINT_KEYS: (keyof PointsConfig)[] = ['weightLog', 'weekCompleted', 'miles
             <div class="danger">
               @if (myStatus() === 'pending' || !isOnlyAdmin()) {
                 <ion-button expand="block" fill="outline" color="danger" (click)="leave()" [disabled]="busy()">
-                  <ion-icon slot="start" name="exit-outline" />{{ 'challengeDetail.leave' | translate }}
+                  <ion-icon aria-hidden="true" slot="start" name="exit-outline" />{{ 'challengeDetail.leave' | translate }}
                 </ion-button>
               }
               @if (isAdmin()) {

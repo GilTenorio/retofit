@@ -66,8 +66,8 @@ import { CelebrationService } from '../scoring/celebration.service';
             [message]="'home.noChallengesBody' | translate"
           >
             <div class="actions">
-              <ion-button routerLink="/challenges/new"><ion-icon slot="start" name="add" />{{ 'challenges.create' | translate }}</ion-button>
-              <ion-button fill="outline" routerLink="/join"><ion-icon slot="start" name="enter-outline" />{{ 'challenges.join' | translate }}</ion-button>
+              <ion-button routerLink="/challenges/new"><ion-icon aria-hidden="true" slot="start" name="add" />{{ 'challenges.create' | translate }}</ion-button>
+              <ion-button fill="outline" routerLink="/join"><ion-icon aria-hidden="true" slot="start" name="enter-outline" />{{ 'challenges.join' | translate }}</ion-button>
             </div>
           </rf-empty-state>
         }

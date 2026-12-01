@@ -48,9 +48,11 @@ export class ChallengeRepository {
   }
 
   async get(id: Uuid): Promise<ChallengeDetail | null> {
-    const { data, error } = await this.db.from('challenges').select(CHALLENGE_COLUMNS).eq('id', id).maybeSingle<ChallengeRow>();
-    if (error) throw error;
-    return data ? mapChallenge(data) : null;
+    return this.localDb.fresh(`challenge:${id}`, async () => {
+      const { data, error } = await this.db.from('challenges').select(CHALLENGE_COLUMNS).eq('id', id).maybeSingle<ChallengeRow>();
+      if (error) throw error;
+      return data ? mapChallenge(data) : null;
+    });
   }
 
   async create(input: ChallengeInput): Promise<Uuid> {
@@ -97,9 +99,11 @@ export class ChallengeRepository {
   }
 
   async listMembers(challengeId: Uuid): Promise<ChallengeMemberView[]> {
-    const { data, error } = await this.db.rpc('list_challenge_members', { p_challenge_id: challengeId });
-    if (error) throw error;
-    return ((data ?? []) as MemberViewRow[]).map(mapMemberView);
+    return this.localDb.fresh(`members:${challengeId}`, async () => {
+      const { data, error } = await this.db.rpc('list_challenge_members', { p_challenge_id: challengeId });
+      if (error) throw error;
+      return ((data ?? []) as MemberViewRow[]).map(mapMemberView);
+    });
   }
 
   async approveMember(memberId: Uuid): Promise<void> {

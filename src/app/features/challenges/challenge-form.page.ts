@@ -53,7 +53,7 @@ const COMMON_TIMEZONES = [
         <div class="cover" [style.background-image]="coverPreview() ? 'url(' + coverPreview() + ')' : null">
           <input #file type="file" hidden [accept]="acceptedTypes" (change)="onCover($event)" />
           <ion-button size="small" fill="solid" color="light" (click)="file.click()">
-            <ion-icon slot="start" name="image-outline" />
+            <ion-icon aria-hidden="true" slot="start" name="image-outline" />
             {{ (coverPreview() ? 'challengeForm.coverChange' : 'challengeForm.coverAdd') | translate }}
           </ion-button>
         </div>

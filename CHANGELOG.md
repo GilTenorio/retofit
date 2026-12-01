@@ -2,6 +2,29 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.6.0] - 2026-12-01
+
+### Agregado
+
+- **Lectura sin conexión:** sin internet se siguen viendo tus retos, tu progreso, la clasificación, los premios y los
+  avisos tal como los viste la última vez.
+- **Descargar mis datos** (Ajustes › Tu cuenta): un archivo JSON con tu cuenta, perfil, retos, pesos, objetivos,
+  puntos, premios, insignias y avisos. Solo trae tus datos.
+- **Eliminar mi cuenta:** pide escribir ELIMINAR para confirmar. Si eras admin de un reto, la administración pasa a
+  otro participante (y recibe un aviso); si el reto se queda sin nadie, se cancela. Se borran también tus fotos.
+- Edge Function `delete-account`, funciones `export_my_data` y `prepare_account_deletion` y 19 pruebas SQL nuevas.
+- Pruebas E2E con Playwright en Chromium y WebKit (entrar, crear reto, registrar peso, clasificación, premios,
+  idioma, exportar y eliminar cuenta, sin conexión y accesibilidad con axe), también en CI antes de publicar.
+
+### Cambiado
+
+- Verde principal más oscuro (#047857) y texto dorado más legible para cumplir el contraste WCAG AA.
+- Íconos decorativos ocultos para lectores de pantalla y barras de avance con nombre accesible.
+
+### Corregido
+
+- El detalle de un reto podía quedar vacío al abrirlo directo, porque dos cargas de la lista competían.
+
 ## [0.5.0] - 2026-12-01
 
 ### Agregado

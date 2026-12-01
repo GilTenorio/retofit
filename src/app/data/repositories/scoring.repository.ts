@@ -24,11 +24,11 @@ export class ScoringRepository {
   }
 
   async getLeaderboard(challengeId: Uuid): Promise<Leaderboard> {
-    const { data, error } = await this.db.rpc('get_leaderboard', { p_challenge_id: challengeId });
-    if (error) throw error;
-    const lb = mapLeaderboard(data as LeaderboardJson);
-    void this.localDb.setCached(leaderboardKey(challengeId), lb);
-    return lb;
+    return this.localDb.fresh(leaderboardKey(challengeId), async () => {
+      const { data, error } = await this.db.rpc('get_leaderboard', { p_challenge_id: challengeId });
+      if (error) throw error;
+      return mapLeaderboard(data as LeaderboardJson);
+    });
   }
 
   cachedLeaderboard(challengeId: Uuid): Promise<Leaderboard | null> {
@@ -36,6 +36,10 @@ export class ScoringRepository {
   }
 
   async listMyPoints(memberId: Uuid, limit = 30): Promise<PointsTransaction[]> {
+    return this.localDb.fresh(`points:${memberId}`, () => this.fetchPoints(memberId, limit));
+  }
+
+  private async fetchPoints(memberId: Uuid, limit: number): Promise<PointsTransaction[]> {
     const { data, error } = await this.db
       .from('points_transactions')
       .select('id, member_id, reason, points, local_day, created_at')
@@ -48,6 +52,10 @@ export class ScoringRepository {
   }
 
   async listMyAchievements(userId: Uuid): Promise<UserAchievement[]> {
+    return this.localDb.fresh(`achievements:${userId}`, () => this.fetchAchievements(userId));
+  }
+
+  private async fetchAchievements(userId: Uuid): Promise<UserAchievement[]> {
     const { data, error } = await this.db
       .from('user_achievements')
       .select('unlocked_at, challenge_id, achievements(code, icon), challenges(name)')

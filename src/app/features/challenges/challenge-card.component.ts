@@ -26,7 +26,7 @@ import { statusColor, timelineLabel } from './challenge-labels';
           {{ c.startDate | localDay: i18n.locale() }} – {{ c.endDate | localDay: i18n.locale() }}
         </p>
         @if (c.status === 'active') {
-          <ion-progress-bar [value]="elapsed() / 100" color="primary" />
+          <ion-progress-bar [value]="elapsed() / 100" color="primary" [attr.aria-label]="label().key | translate: label().params" />
         }
         <div class="meta">
           <span class="when">{{ label().key | translate: label().params }}</span>
