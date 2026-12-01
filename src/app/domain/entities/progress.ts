@@ -3,6 +3,7 @@ import { IsoDateTime, LocalDay, Uuid } from './common';
 export interface ParticipantGoal {
   memberId: Uuid;
   startWeightKg: number;
+  startDate: LocalDay;
   targetWeightKg: number;
   targetDate: LocalDay;
   weeklyTargetKg: number | null;
@@ -37,4 +38,22 @@ export type GoalError = 'invalid_weight' | 'target_not_below_start' | 'target_da
 export interface GoalValidation {
   errors: GoalError[];
   warnings: GoalWarning[];
+}
+
+/** Registro de peso tal como lo ve su dueño (incluye si aún se puede editar). */
+export interface WeightRecordView extends WeightRecord {
+  /** Dentro de la ventana de 48 h desde su captura. */
+  editable: boolean;
+  /** Se corrigió después de capturarlo. */
+  edited: boolean;
+}
+
+/** Mi objetivo, mis registros y mi privacidad en un reto. */
+export interface MyProgress {
+  challengeId: Uuid;
+  memberId: Uuid;
+  shareWeight: boolean;
+  shareWeightWithAdmin: boolean;
+  goal: ParticipantGoal | null;
+  records: WeightRecordView[];
 }

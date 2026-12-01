@@ -9,6 +9,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ChallengeMemberView, ChallengeSummary, PointsConfig } from '../../domain/entities';
 import { challengeTimeline, toLocalDay } from '../../domain/rules';
 import { ChallengeDetail, ChallengeRepository } from '../../data/repositories/challenge.repository';
+import { ProgressRepository } from '../../data/repositories/progress.repository';
 import { appRootUrl } from '../../core/config/app-config';
 import { errorToMessageKey } from '../../core/errors/error-message';
 import { I18nService } from '../../core/i18n/i18n.service';
@@ -72,6 +73,23 @@ const POINT_KEYS: (keyof PointsConfig)[] = ['weightLog', 'weekCompleted', 'miles
 
           @if (myStatus() === 'pending') {
             <p class="notice" role="status"><ion-icon name="time-outline" aria-hidden="true" /> {{ 'challengeDetail.pendingMine' | translate }}</p>
+          }
+
+          @if (myStatus() === 'active') {
+            <div class="my-links">
+              <ion-button expand="block" [routerLink]="['/challenges', id(), 'progress']" data-testid="my-progress">
+                <ion-icon slot="start" name="stats-chart-outline" />{{ 'challengeDetail.myProgress' | translate }}
+              </ion-button>
+              @if (c.status === 'active') {
+                <ion-button expand="block" fill="outline" routerLink="/log" [queryParams]="{ challenge: id() }">
+                  <ion-icon slot="start" name="scale-outline" />{{ 'progress.logWeight' | translate }}
+                </ion-button>
+              } @else if (canEdit()) {
+                <ion-button expand="block" fill="outline" [routerLink]="['/challenges', id(), 'goal']">
+                  <ion-icon slot="start" name="flag-outline" />{{ 'challengeDetail.myGoal' | translate }}
+                </ion-button>
+              }
+            </div>
           }
 
           @if (isAdmin() && inviteCode() && canEdit()) {
@@ -202,6 +220,8 @@ const POINT_KEYS: (keyof PointsConfig)[] = ['weightLog', 'weekCompleted', 'miles
     .you { color: var(--ion-color-medium); font-size: 0.85rem; }
     .pts { font-weight: 700; color: var(--ion-color-primary); }
     .danger { margin: 24px 0 32px; }
+    .my-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .my-links ion-button { margin: 0; }
     .center { display: grid; place-items: center; padding: 12px; }
   `,
 })
@@ -210,6 +230,7 @@ export class ChallengeDetailPage implements ViewWillEnter {
 
   private readonly repo = inject(ChallengeRepository);
   private readonly store = inject(ChallengesStore);
+  private readonly progress = inject(ProgressRepository);
   private readonly router = inject(Router);
   private readonly alerts = inject(AlertController);
   private readonly sheets = inject(ActionSheetController);
@@ -386,17 +407,31 @@ export class ChallengeDetailPage implements ViewWillEnter {
       header: this.i18n.instant('challengeDetail.memberActions', { name: m.displayName }),
       buttons: [
         m.role === 'admin'
-          ? { text: this.i18n.instant('challengeDetail.makeParticipant'), handler: () => void this.run(() => this.repo.setMemberRole(m.memberId, 'participant'), 'challengeDetail.roleChanged') }
-          : { text: this.i18n.instant('challengeDetail.makeAdmin'), handler: () => void this.run(() => this.repo.setMemberRole(m.memberId, 'admin'), 'challengeDetail.roleChanged') },
-        {
-          text: this.i18n.instant('challengeDetail.remove'),
-          role: 'destructive',
-          handler: () => void this.removeMember(m),
-        },
+          ? { text: this.i18n.instant('challengeDetail.makeParticipant'), role: 'make-participant' }
+          : { text: this.i18n.instant('challengeDetail.makeAdmin'), role: 'make-admin' },
+        ...(this.challenge()?.status === 'active' ? [{ text: this.i18n.instant('challengeDetail.unlockGoal'), role: 'unlock' }] : []),
+        { text: this.i18n.instant('challengeDetail.remove'), role: 'destructive' },
         { text: this.i18n.instant('common.cancel'), role: 'cancel' },
       ],
     });
     await sheet.present();
+    // Esperamos a que el menú se cierre antes de abrir otro diálogo (evita que la página quede con aria-hidden).
+    const { role } = await sheet.onDidDismiss();
+    switch (role) {
+      case 'make-participant':
+        return this.run(() => this.repo.setMemberRole(m.memberId, 'participant'), 'challengeDetail.roleChanged');
+      case 'make-admin':
+        return this.run(() => this.repo.setMemberRole(m.memberId, 'admin'), 'challengeDetail.roleChanged');
+      case 'unlock':
+        return this.unlockGoal(m);
+      case 'destructive':
+        return this.removeMember(m);
+    }
+  }
+
+  private async unlockGoal(m: ChallengeMemberView): Promise<void> {
+    if (!(await this.confirm(this.i18n.instant('challengeDetail.unlockConfirm', { name: m.displayName }), this.i18n.instant('challengeDetail.unlockGoal')))) return;
+    await this.run(() => this.progress.unlockGoal(m.memberId), 'challengeDetail.goalUnlocked', false);
   }
 
   private async removeMember(m: ChallengeMemberView): Promise<void> {

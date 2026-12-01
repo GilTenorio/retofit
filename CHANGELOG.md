@@ -2,6 +2,27 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.3.0] - 2026-12-01
+
+### Agregado
+
+- Mi objetivo por reto: peso inicial y objetivo en kg o lb, resumen de cuánto bajar por semana, advertencias de salud
+  (más de 1 kg por semana o IMC menor a 18.5) sin bloquear, y aviso de que RetoFit no da consejos médicos.
+  Se puede cambiar hasta que empieza el reto; después queda bloqueado y solo el admin lo desbloquea para una corrección.
+- Registrar peso: elegir reto activo, peso precargado con el último registro, fecha y hora de los últimos 7 días,
+  nota opcional y confirmación si cambia 2 kg o más respecto al último registro.
+- Mi progreso: anillo de avance, peso actual, cambio, lo que falta y tendencia semanal; gráfica de línea con la meta
+  (7, 30, 90 días o todo el reto); historial con corrección y borrado durante 48 h; privacidad de mis kilos.
+- Inicio muestra tu avance en cada reto activo con acceso directo a registrar peso.
+- En el detalle del reto: accesos a «Mi progreso» y «Registrar peso», y la acción de admin «Desbloquear objetivo».
+- Funciones `set_my_goal`, `unlock_goal` y `get_my_progress` con 25 pruebas SQL nuevas.
+
+### Cambiado
+
+- El objetivo ya no se escribe directo en `participant_goals`; todo pasa por `set_my_goal`.
+- Los menús de acciones esperan a cerrarse antes de abrir el siguiente diálogo (antes la página podía quedar oculta
+  para lectores de pantalla).
+
 ## [0.2.0] - 2026-11-30
 
 ### Agregado

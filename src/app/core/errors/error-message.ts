@@ -21,6 +21,15 @@ const DB_MESSAGES: [fragment: string, key: string][] = [
   ['eres el único administrador', 'errors.challenge.lastAdmin'],
   ['creador del reto siempre es administrador', 'errors.challenge.ownerIsAdmin'],
   ['no se pueden cambiar después de iniciar', 'errors.challenge.rulesLocked'],
+  ['solo puedes registrar avances en retos activos', 'errors.progress.notActive'],
+  ['no puede estar en el futuro', 'errors.progress.future'],
+  ['últimos 7 días', 'errors.progress.tooOld'],
+  ['ya no se puede editar', 'errors.progress.editWindow'],
+  ['objetivo está bloqueado', 'errors.progress.goalLocked'],
+  ['peso fuera de rango', 'errors.progress.weightRange'],
+  ['peso objetivo debe ser menor', 'errors.progress.targetNotBelow'],
+  ['ya no acepta cambios', 'errors.progress.challengeClosed'],
+  ['weight_records_weight_kg_check', 'errors.progress.weightRange'],
 ];
 
 export function errorToMessageKey(error: unknown): string {
