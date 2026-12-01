@@ -1,0 +1,113 @@
+# Base de datos
+
+PostgreSQL en Supabase. Identificadores `uuid`, fechas `timestamptz` en **UTC**, `created_at` y `updated_at` en
+todas las tablas (trigger `set_updated_at`). Pesos en **kg** (`numeric(5,2)`). El día de calendario (`local_day`)
+se calcula en la zona horaria del reto.
+
+## Migraciones
+
+En `supabase/migrations/`, aplicadas en orden por nombre:
+
+| Archivo | Contenido |
+| --- | --- |
+| `20261201000100_schema.sql` | Las 17 tablas, claves, índices y restricciones |
+| `20261201000200_functions.sql` | Funciones auxiliares para RLS, alta de perfil, códigos de invitación, validaciones, ventana de 48 h, bloqueo de objetivos y auditoría |
+| `20261201000300_security.sql` | RLS en todas las tablas, privilegios por columna, vista `public_profiles`, buckets y políticas de Storage, publicación Realtime, catálogo de insignias |
+
+Nunca edites una migración ya aplicada en producción: crea una nueva.
+
+## Relaciones
+
+Todo gira alrededor de `challenge_members`: la pertenencia de un usuario a un reto tiene el objetivo, los
+registros, los puntos y las recompensas. Así una persona puede estar en varios retos con metas distintas.
+
+```mermaid
+erDiagram
+  profiles ||--o{ challenges : "crea"
+  profiles ||--o{ challenge_members : "participa"
+  challenges ||--o{ challenge_members : "tiene"
+  challenges ||--o{ challenge_invitations : "genera"
+  challenges ||--o{ habits : "define"
+  challenges ||--o{ rewards : "ofrece"
+  challenge_members ||--o| participant_goals : "fija"
+  challenge_members ||--o{ weight_records : "registra"
+  challenge_members ||--o{ body_measurements : "mide"
+  challenge_members ||--o{ habit_records : "cumple"
+  habits ||--o{ habit_records : "se registra en"
+  challenge_members ||--o{ points_transactions : "acumula"
+  rewards ||--o{ reward_rules : "se gana con"
+  rewards ||--o{ reward_assignments : "se asigna"
+  challenge_members ||--o{ reward_assignments : "recibe"
+  achievements ||--o{ user_achievements : "se desbloquea"
+  profiles ||--o{ user_achievements : "obtiene"
+  profiles ||--o{ notifications : "recibe"
+  profiles ||--o{ audit_logs : "provoca"
+```
+
+## Tablas
+
+| Tabla | Propósito | Quién lee | Quién escribe |
+| --- | --- | --- | --- |
+| `profiles` | Nombre, avatar, idioma, unidad, estatura, tema | Solo el dueño (otros ven nombre y avatar vía `public_profiles`) | Dueño (columnas permitidas); alta por trigger |
+| `challenges` | Retos: fechas, zona horaria, cupo, frecuencia, criterio, puntos, reglas, estado | Miembros y dueño | Admin del reto (columnas de configuración). Estado y alta: funciones |
+| `challenge_members` | Pertenencia, rol, estado, privacidad, puntos totales, posición final | El propio, miembros activos del reto, admin | Participante: solo `share_weight*`. Resto: funciones |
+| `challenge_invitations` | Código general (8 caracteres sin O/0/I/1) e invitaciones por correo | Solo admin | Funciones |
+| `participant_goals` | Peso inicial, objetivo, fechas; `locked_at` al iniciar el reto | Dueño; grupo si comparte; admin si autoriza | Dueño mientras no esté bloqueado |
+| `weight_records` | Registros de peso con `local_day` y borrado lógico | Dueño; grupo si comparte; admin si autoriza | Dueño (inserta en retos activos; edita 48 h) |
+| `body_measurements` | Medidas opcionales | Igual que peso | Dueño |
+| `habits`, `habit_records` | Hábitos del reto o personales y su cumplimiento diario | Miembros / dueño | Admin (del reto) o dueño (personales) |
+| `rewards`, `reward_rules` | Recompensas y condiciones del motor de reglas | Miembros | Admin del reto |
+| `reward_assignments` | Recompensas ganadas y su entrega | Miembros del reto | Motor de reglas (funciones) |
+| `achievements`, `user_achievements` | Catálogo de insignias y obtenidas | Todos / quien comparte reto | Funciones |
+| `points_transactions` | Libro mayor de puntos | Dueño y admin | Funciones (nunca el cliente) |
+| `notifications` | Avisos dentro de la app | Dueño | Funciones; el dueño marca `read_at` |
+| `audit_logs` | Historial de cambios con valor anterior y nuevo | Autor, afectado y admin si el afectado autorizó | Triggers |
+
+### Restricciones clave
+
+- `unique (challenge_id, user_id)` en `challenge_members`; un solo `participant_goals` por miembro.
+- `target_weight_kg < start_weight_kg`, `end_date > start_date`, pesos entre 20 y 400 kg.
+- Puntos: un solo `weight_log` y un solo `week_completed` por miembro y día (`points_once_per_day_idx`);
+  un hábito por día; `milestone` y `goal_reached` una sola vez por miembro.
+- Un solo código general activo por reto.
+- La zona horaria se valida contra `pg_timezone_names`.
+- Tras iniciar el reto no cambian `start_date`, `points_config`, `ranking_criterion`, `log_frequency`,
+  `weigh_in_weekday` ni `timezone`. El estado solo lo cambian funciones del sistema.
+- `weight_records`: solo en retos activos, no en el futuro, máximo 7 días atrás; edición y borrado lógico
+  solo dentro de 48 h desde su captura.
+
+## Privacidad del peso
+
+`can_view_member_health(member_id)` decide quién ve peso, medidas y objetivo:
+
+1. El dueño, siempre.
+2. Miembros activos del mismo reto, solo si el participante activó `share_weight` y el reto tiene `allow_weight_sharing`.
+3. El admin del reto, solo si el participante activó `share_weight_with_admin`.
+
+El superadministrador **no** tiene una excepción: no ve datos de salud por serlo.
+
+## Storage
+
+| Bucket | Público | Ruta | Escribe |
+| --- | --- | --- | --- |
+| `avatars` | Sí | `<user_id>/archivo` | El dueño |
+| `challenge-covers` | Sí | `<challenge_id>/archivo` | Admin del reto |
+| `progress-photos` | **No** | `<user_id>/archivo` | Solo el dueño (también es el único que lee) |
+
+## Pruebas
+
+`supabase/tests/01_rls.test.sql` contiene 40 aserciones: privacidad del peso entre participantes, admin y
+extraños; que nadie pueda insertarse puntos, recompensas, rol de admin o superadmin; ventana de 48 h; bloqueo
+de objetivos; auditoría; restricciones de integridad; formato de códigos de invitación.
+
+```bash
+# Con un PostgreSQL 16+ local (usa stubs mínimos de auth/storage de Supabase):
+PGHOST=localhost PGPORT=5432 PGUSER=postgres PGPASSWORD=postgres npm run test:db
+```
+
+Con la CLI de Supabase y Docker también puedes levantar todo el backend local: `npx supabase start`.
+
+## Datos de prueba
+
+Las pruebas SQL crean y borran sus propios usuarios y retos. Un `seed.sql` con un reto de demostración llegará en
+la fase 2, cuando existan las funciones para crear retos e invitar participantes.

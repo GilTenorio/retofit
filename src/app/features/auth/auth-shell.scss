@@ -1,0 +1,58 @@
+.brand {
+  text-align: center;
+  margin: 24px 0 28px;
+}
+.logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  margin: 0 auto 12px;
+  display: block;
+  box-shadow: 0 10px 30px rgba(var(--ion-color-primary-rgb), 0.35);
+}
+h1 {
+  font-size: 1.75rem;
+  margin: 0 0 6px;
+}
+.subtitle {
+  color: var(--ion-color-medium);
+  margin: 0;
+}
+ion-input {
+  margin-bottom: 14px;
+}
+.actions {
+  margin-top: 8px;
+}
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ion-color-medium);
+  margin: 18px 0;
+  font-size: 0.875rem;
+}
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--ion-color-step-200, rgba(0, 0, 0, 0.12));
+}
+.links {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 0.95rem;
+}
+.links a {
+  color: var(--ion-color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.fine-print {
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+  text-align: center;
+  margin-top: 16px;
+  line-height: 1.4;
+}

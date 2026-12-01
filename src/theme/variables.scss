@@ -1,0 +1,64 @@
+/* Paleta RetoFit: verde esmeralda (principal) y dorado (recompensas). */
+:root {
+  --ion-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --ion-color-primary: #059669;
+  --ion-color-primary-rgb: 5, 150, 105;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #04845c;
+  --ion-color-primary-tint: #1ea178;
+
+  --ion-color-secondary: #0f766e;
+  --ion-color-secondary-rgb: 15, 118, 110;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #0d6861;
+  --ion-color-secondary-tint: #27847c;
+
+  --ion-color-tertiary: #6366f1;
+  --ion-color-tertiary-rgb: 99, 102, 241;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #575ad4;
+  --ion-color-tertiary-tint: #7375f2;
+
+  --rf-gold: #d4a017;
+  --rf-gold-soft: rgba(212, 160, 23, 0.14);
+  --rf-radius: 20px;
+  --rf-card-bg: #ffffff;
+  --rf-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.06);
+  --ion-background-color: #f4f7f5;
+  --ion-toolbar-background: #f4f7f5;
+  --ion-tab-bar-background: #ffffff;
+}
+
+/* Color personalizado de Ionic para premios: color="gold" */
+.ion-color-gold {
+  --ion-color-base: var(--rf-gold);
+  --ion-color-base-rgb: 212, 160, 23;
+  --ion-color-contrast: #1f1600;
+  --ion-color-contrast-rgb: 31, 22, 0;
+  --ion-color-shade: #bb8d14;
+  --ion-color-tint: #d8aa2e;
+}
+
+.ion-palette-dark,
+.ion-palette-dark.ios,
+.ion-palette-dark.md {
+  --ion-color-primary: #34d399;
+  --ion-color-primary-rgb: 52, 211, 153;
+  --ion-color-primary-contrast: #04281c;
+  --ion-color-primary-contrast-rgb: 4, 40, 28;
+  --ion-color-primary-shade: #2eba87;
+  --ion-color-primary-tint: #48d7a3;
+
+  --rf-gold: #f5c542;
+  --rf-gold-soft: rgba(245, 197, 66, 0.16);
+  --rf-card-bg: #13221c;
+  --rf-card-shadow: none;
+  --ion-background-color: #0b1712;
+  --ion-toolbar-background: #0b1712;
+  --ion-tab-bar-background: #10201a;
+  --ion-item-background: #13221c;
+}

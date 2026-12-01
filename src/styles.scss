@@ -1,0 +1,65 @@
+@use './theme/variables';
+
+/* Ionic */
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/display.css';
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/flex-utils.css';
+@import '@ionic/angular/css/palettes/dark.class.css';
+
+
+html,
+body {
+  font-family: var(--ion-font-family);
+}
+
+/* Contenido centrado y legible en tabletas y escritorio. */
+.page-container {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.auth-container {
+  max-width: 420px;
+  margin: 0 auto;
+  padding-top: max(24px, env(safe-area-inset-top));
+}
+
+.card {
+  background: var(--rf-card-bg);
+  border-radius: var(--rf-radius);
+  padding: 16px;
+  box-shadow: var(--rf-card-shadow);
+}
+
+.muted {
+  color: var(--ion-color-medium);
+}
+
+.form-error {
+  color: var(--ion-color-danger);
+  font-size: 0.875rem;
+  margin: 8px 4px 0;
+}
+
+.brand-title {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ion-color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
