@@ -72,9 +72,13 @@ test('el admin crea un premio que se gana cada semana', async ({ page }) => {
   await page.locator('ion-popover ion-item', { hasText: 'Puntos en el periodo' }).click();
   const param = visible(page, '[data-testid=reward-param] input');
   await expect(param).toHaveValue('500');
-  await param.fill('');
-  await param.fill('20');
-  await expect(param).toHaveValue('20');
+  // Teclear como una persona: en WebKit, fill() a veces no dispara ionInput y el valor regresa a 500.
+  await expect(async () => {
+    await param.click();
+    await param.press('ControlOrMeta+a');
+    await param.pressSequentially('20');
+    await expect(param).toHaveValue('20', { timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
   await visible(page, '[data-testid=reward-save]').click();
   await expect(page).toHaveURL(/#\/tabs\/rewards/);
   const card = visible(page, '[data-testid=reward-card]').filter({ hasText: reward });
