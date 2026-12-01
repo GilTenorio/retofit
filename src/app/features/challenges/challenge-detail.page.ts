@@ -89,7 +89,10 @@ const POINT_KEYS: (keyof PointsConfig)[] = ['weightLog', 'weekCompleted', 'miles
                   <ion-icon aria-hidden="true" slot="start" name="flag-outline" />{{ 'challengeDetail.myGoal' | translate }}
                 </ion-button>
               }
-              <ion-button expand="block" fill="clear" class="full" routerLink="/tabs/rewards" [queryParams]="{ challenge: id() }"
+              <ion-button expand="block" fill="outline" [routerLink]="['/challenges', id(), 'habits']" data-testid="my-habits">
+                <ion-icon aria-hidden="true" slot="start" name="checkmark-circle-outline" />{{ 'habits.title' | translate }}
+              </ion-button>
+              <ion-button expand="block" fill="clear" routerLink="/tabs/rewards" [queryParams]="{ challenge: id() }"
                 data-testid="challenge-rewards">
                 <ion-icon aria-hidden="true" slot="start" name="gift-outline" />{{ 'challengeDetail.rewards' | translate }}
               </ion-button>

@@ -13,7 +13,8 @@ export interface ChallengeRewardsJson {
   challengeName: string;
   status: ChallengeStatus;
   isAdmin: boolean;
-  me: { memberId: string; progressPercent: Num; totalPoints: Num; rank: number | null; finalRank: number | null; hasGoal: boolean } | null;
+  me: { memberId: string; progressPercent: Num; totalPoints: Num; rank: number | null; finalRank: number | null; hasGoal: boolean;
+    habitsDone?: Num; bestStreak?: Num; currentStreak?: Num } | null;
   rewards: {
     id: string;
     name: string;
@@ -78,6 +79,9 @@ export function mapChallengeRewards(json: ChallengeRewardsJson): ChallengeReward
           rank: json.me.rank ?? null,
           finalRank: json.me.finalRank ?? null,
           hasGoal: json.me.hasGoal,
+          habitsDone: num(json.me.habitsDone ?? 0),
+          bestStreak: num(json.me.bestStreak ?? 0),
+          currentStreak: num(json.me.currentStreak ?? 0),
         }
       : null,
     rewards,

@@ -106,4 +106,10 @@ insert into public.reward_rules (reward_id, condition_type, params) values
 
 select public.evaluate_challenge_rewards('aaaaaaaa-0000-4000-8000-000000000001');
 
+-- Hábitos del reto (fase 7).
+insert into public.habits (id, challenge_id, name, description, icon) values
+  ('dddddddd-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'Caminar 30 minutos', 'A tu ritmo, en uno o varios ratos.', 'walk-outline'),
+  ('dddddddd-0000-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000001', 'Dormir 7 horas', '', 'moon-outline')
+on conflict (id) do nothing;
+
 select set_config('retofit.internal', 'off', false);

@@ -8,7 +8,7 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { ProgressRingComponent } from '../../shared/components/progress-ring.component';
 import { displayWeight } from './weight-format';
 
-/** Tarjeta del dashboard: mi avance en un reto activo y acceso rápido a registrar peso. */
+/** Tarjeta del dashboard: mi avance en un reto activo y acceso rápido a registrar peso y a mis hábitos. */
 @Component({
   selector: 'rf-progress-summary-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,9 +32,14 @@ import { displayWeight } from './weight-format';
           }
         </div>
       </a>
-      <ion-button size="small" routerLink="/log" [queryParams]="{ challenge: c.id }">
-        <ion-icon aria-hidden="true" slot="start" name="scale-outline" />{{ 'home.logNow' | translate }}
-      </ion-button>
+      <div class="actions">
+        <ion-button size="small" routerLink="/log" [queryParams]="{ challenge: c.id }">
+          <ion-icon aria-hidden="true" slot="start" name="scale-outline" />{{ 'home.logNow' | translate }}
+        </ion-button>
+        <ion-button size="small" fill="outline" [routerLink]="['/challenges', c.id, 'habits']" data-testid="home-habits">
+          <ion-icon aria-hidden="true" slot="start" name="checkmark-circle-outline" />{{ 'habits.title' | translate }}
+        </ion-button>
+      </div>
     </article>
   `,
   styles: `
@@ -42,6 +47,8 @@ import { displayWeight } from './weight-format';
     .main { flex: 1; display: flex; align-items: center; gap: 14px; color: inherit; text-decoration: none; min-width: 200px; }
     h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 700; }
     p { margin: 0; font-size: 0.9rem; }
+    .actions { display: flex; flex-direction: column; gap: 4px; }
+    .actions ion-button { margin: 0; }
   `,
 })
 export class ProgressSummaryCardComponent {

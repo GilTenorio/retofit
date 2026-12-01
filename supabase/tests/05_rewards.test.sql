@@ -64,7 +64,7 @@ select tests.assert_fails($q$select public.save_reward((select v::uuid from ctx 
 select tests.assert_fails($q$select public.save_reward((select v::uuid from ctx where k = 'c'), null, 'X premio', '', 'money', null, null, null, 1, null, 'progress_percent', '{"percent": "mucho"}')$q$,
   'porcentaje no numérico');
 select tests.assert_fails($q$select public.save_reward((select v::uuid from ctx where k = 'c'), null, 'X premio', '', 'money', null, null, null, 1, null, 'streak', '{}')$q$,
-  'condición aún no soportada');
+  'racha sin días');
 select tests.assert_fails($q$select public.save_reward((select v::uuid from ctx where k = 'c'), null, 'X premio', '', 'dinero', null, null, null, 1, null, 'manual', '{}')$q$,
   'tipo inválido');
 select tests.assert_fails($q$insert into public.rewards (challenge_id, name, type) values ((select v::uuid from ctx where k = 'c'), 'Directo', 'money')$q$,

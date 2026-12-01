@@ -5,7 +5,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
 
 /** "Quedar en el lugar 1", "Juntar 500 puntos", … */
 export function conditionText(reward: Reward, t: Translate): string {
-  const known = ['rank_position', 'goal_reached', 'progress_percent', 'points_total', 'manual'];
+  const known = ['rank_position', 'goal_reached', 'progress_percent', 'points_total', 'habits_count', 'streak', 'manual'];
   if (!known.includes(reward.conditionType)) return t('rewards.conditions.unsupported');
   return t(`rewards.conditions.${reward.conditionType}`, { ...reward.params });
 }

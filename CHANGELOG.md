@@ -2,6 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.7.0] - 2026-12-01
+
+### Agregado
+
+- **Mis hábitos:** pantalla por reto para marcar los hábitos de hoy o de los 2 días anteriores, con racha actual,
+  mejor racha, total de hábitos cumplidos y los últimos 14 días. Acceso desde Inicio y desde el detalle del reto.
+- **Hábitos del reto:** el admin los agrega, edita y pausa. Cada hábito cumplido da 5 puntos (configurable en el reto),
+  una vez por hábito y día.
+- **Hábitos personales:** cada quien agrega los suyos; solo los ve esa persona y no dan puntos.
+- **Agua y actividad:** vasos de agua, pasos y minutos activos por día. Privado y fuera de la clasificación.
+- **Medidas corporales:** cintura, cadera, pecho, brazo y muslo, con el cambio desde tu primera medición.
+- **Premios nuevos:** por hábitos cumplidos y por racha de días seguidos.
+- La descarga de datos incluye hábitos personales y actividad diaria (formato versión 2).
+- `save_habit`, `set_habit_done`, `log_daily_activity`, `get_my_habits`, tabla `daily_activity` y 34 pruebas SQL nuevas.
+- Pruebas E2E de hábitos, agua, medidas y hábitos del admin; la revisión de accesibilidad incluye las pantallas nuevas.
+
 ## [0.6.0] - 2026-12-01
 
 ### Agregado

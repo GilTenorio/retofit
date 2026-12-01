@@ -55,6 +55,14 @@ export const routes: Routes = [
         loadComponent: () => import('./features/progress/progress.page').then((m) => m.ProgressPage),
       },
       {
+        path: ':id/habits',
+        loadComponent: () => import('./features/habits/habits.page').then((m) => m.HabitsPage),
+      },
+      {
+        path: ':id/measurements',
+        loadComponent: () => import('./features/habits/measurements.page').then((m) => m.MeasurementsPage),
+      },
+      {
         path: ':id/rewards/new',
         loadComponent: () => import('./features/rewards/reward-editor.page').then((m) => m.RewardEditorPage),
       },

@@ -20,9 +20,9 @@ export const REWARD_ICONS = [
 ];
 const CURRENCIES = ['MXN', 'USD', 'EUR', 'COP', 'ARS', 'CLP', 'PEN', 'GTQ'];
 const PARAM_OF: Partial<Record<SupportedRewardCondition, keyof RewardParams>> = {
-  rank_position: 'position', progress_percent: 'percent', points_total: 'points',
+  rank_position: 'position', progress_percent: 'percent', points_total: 'points', habits_count: 'count', streak: 'days',
 };
-const PARAM_MAX: Record<keyof RewardParams, number> = { position: 100, percent: 100, points: 100000 };
+const PARAM_MAX: Record<keyof RewardParams, number> = { position: 100, percent: 100, points: 100000, count: 10000, days: 365 };
 
 /** Admin: crear o editar un premio con su condición. El servidor valida todo y entrega los que ya se cumplen. */
 @Component({
@@ -193,7 +193,7 @@ export class RewardEditorPage implements ViewWillEnter {
     if (!Number.isInteger(q) || q < 1 || q > 1000) errs.push('quantity');
     if (this.paramKey()) {
       const p = this.param();
-      if (!Number.isInteger(p) || p < 1 || p > this.paramMax()) errs.push('param');
+      if (!Number.isInteger(p) || p < (this.paramKey() === 'days' ? 2 : 1) || p > this.paramMax()) errs.push('param');
     }
     return errs;
   });

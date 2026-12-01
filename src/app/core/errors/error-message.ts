@@ -41,6 +41,16 @@ const DB_MESSAGES: [fragment: string, key: string][] = [
   ['condición no soportada', 'errors.reward.params'],
   ['recompensa no encontrada', 'errors.reward.notFound'],
   ['cantidad inválida', 'errors.reward.quantity'],
+  ['cantidad de hábitos inválida', 'errors.reward.params'],
+  ['racha inválida', 'errors.reward.params'],
+  ['solo un admin puede editar los hábitos', 'errors.forbidden'],
+  ['máximo 12 hábitos', 'errors.habits.tooMany'],
+  ['el nombre debe tener entre 2 y 80', 'errors.habits.name'],
+  ['este hábito está pausado', 'errors.habits.paused'],
+  ['solo puedes registrar hábitos mientras el reto está activo', 'errors.habits.notActive'],
+  ['solo puedes registrar hoy o los 2 días anteriores', 'errors.habits.dayWindow'],
+  ['valor fuera de rango', 'errors.habits.range'],
+  ['body_measurements_', 'errors.habits.range'],
 ];
 
 export function errorToMessageKey(error: unknown): string {

@@ -1,7 +1,7 @@
 import { ChallengeRewards, MyRewardStanding, Reward, RewardWinner } from '../entities';
 
 export interface RewardProgress {
-  kind: 'goal' | 'percent' | 'points' | 'rank';
+  kind: 'goal' | 'percent' | 'points' | 'rank' | 'habits' | 'streak';
   current: number;
   target: number;
   /** Cuánto falta (porcentaje, puntos o lugares). 0 = ya se cumple. */
@@ -40,6 +40,15 @@ export function rewardProgress(reward: Reward, me: MyRewardStanding | null): Rew
       const target = p.points ?? 0;
       const current = me.totalPoints;
       return { kind: 'points', current, target, remaining: Math.max(0, target - current), ratio: target ? clamp01(current / target) : 1 };
+    }
+    case 'habits_count':
+    case 'streak': {
+      const target = (reward.conditionType === 'streak' ? p.days : p.count) ?? 0;
+      const current = reward.conditionType === 'streak' ? me.bestStreak : me.habitsDone;
+      return {
+        kind: reward.conditionType === 'streak' ? 'streak' : 'habits',
+        current, target, remaining: Math.max(0, target - current), ratio: target ? clamp01(current / target) : 1,
+      };
     }
     case 'rank_position': {
       const target = p.position ?? 1;

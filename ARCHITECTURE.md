@@ -64,7 +64,7 @@ Reglas:
 - Service worker de Angular: precarga la app, carga diferida de imágenes, navegación `freshness`.
 - **Lectura sin conexión:** los repositorios leen con `LocalDbService.fresh(clave, consulta)`: van a la red y guardan
   la respuesta en IndexedDB; si la red falla, devuelven la última copia. Así se ven sin internet tus retos, progreso,
-  clasificación, premios y avisos de lo último que abriste. Escribir sin conexión queda para la fase 8.
+  clasificación, premios, avisos, hábitos y medidas de lo último que abriste. Escribir sin conexión queda para la fase 8.
 - `PwaService` detecta versión nueva (`VERSION_READY`) y muestra el aviso "Actualizar"; detecta si la app ya está
   instalada (`display-mode: standalone` o `navigator.standalone` en iOS) y ofrece `beforeinstallprompt` cuando existe.
   La pantalla `/#/settings/install` da instrucciones para iPhone, iPad, Android, Windows y macOS.

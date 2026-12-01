@@ -68,6 +68,19 @@ import {
   barbellOutline,
   airplaneOutline,
   trashOutline,
+  walkOutline,
+  moonOutline,
+  waterOutline,
+  bookOutline,
+  bicycleOutline,
+  leafOutline,
+  flowerOutline,
+  flame,
+  removeOutline,
+  addOutline,
+  pauseOutline,
+  playOutline,
+  bodyOutline,
 } from 'ionicons/icons';
 
 /** Registra solo los iconos usados (Ionicons) para no cargar todo el set. */
@@ -141,5 +154,18 @@ export function registerAppIcons(): void {
     barbellOutline,
     airplaneOutline,
     trashOutline,
+    walkOutline,
+    moonOutline,
+    waterOutline,
+    bookOutline,
+    bicycleOutline,
+    leafOutline,
+    flowerOutline,
+    flame,
+    removeOutline,
+    addOutline,
+    pauseOutline,
+    playOutline,
+    bodyOutline,
   });
 }

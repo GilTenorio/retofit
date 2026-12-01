@@ -19,6 +19,7 @@ En `supabase/migrations/`, aplicadas en orden por nombre:
 | `20261201035441_scoring_leaderboard.sql` | Fase 4: puntos e insignias automáticos al registrar peso, `get_leaderboard` con privacidad, cierre del reto con clasificación congelada |
 | `20261201042319_rewards_engine.sql` | Fase 5: premios que se ganan solos, `save_reward`, asignación manual, estados de entrega, `list_challenge_rewards` y avisos nuevos |
 | `20261201045335_account_data.sql` | Fase 6: `export_my_data()`, `prepare_account_deletion()` y auditoría que tolera el borrado en cascada de una cuenta |
+| `20261201055000_habits_activity.sql` | Fase 7: tabla `daily_activity`, API de hábitos, puntos por hábito, rachas y premios `habits_count` y `streak` |
 
 Nunca edites una migración ya aplicada en producción: crea una nueva con `npx supabase migration new <nombre>`.
 Antes de subir cambios corre `npx supabase db advisors` (con el stack local levantado) y corrige lo que reporte.
@@ -117,6 +118,28 @@ Avisos nuevos en `notifications`: `reward_earned` (al ganador), `reward_member_e
 de avisos con un contador en vivo (Realtime sobre `notifications`, filtrado por usuario) y `reward_earned` además
 como celebración.
 
+## Hábitos, agua y actividad (fase 7)
+
+- **Hábitos del reto** (`habits.challenge_id`): los crea el admin; cada uno cumplido da `points_config.habitCompleted`
+  puntos (5 por defecto) una vez por hábito y día, dentro del reto y desde tu ingreso.
+- **Hábitos personales** (`habits.member_id`): solo los ves tú y no dan puntos ni cuentan para premios.
+- **Racha**: días seguidos con al menos un hábito del reto cumplido. La actual sigue viva si cumpliste hoy o ayer.
+- **Agua y actividad** (`daily_activity`): agua en ml, pasos y minutos activos, una fila por persona y día. Privada
+  (RLS: solo el dueño) y no cuenta para la clasificación.
+- Desde esta fase `habits`, `habit_records` y `daily_activity` solo se escriben con funciones.
+
+| Función | Quién | Qué hace |
+| --- | --- | --- |
+| `save_habit(challenge, habit?, name, description, icon, personal, active)` | Admin (del reto) o participante (personal) | Crea, edita, pausa o reactiva; máximo 12 activos |
+| `set_habit_done(habit, day, done)` | Dueño | Marca o desmarca hoy o los 2 días anteriores, con el reto activo; recalcula puntos y premios |
+| `log_daily_activity(day, water_ml, steps, active_minutes)` | Cualquier usuario | Guarda o corrige el día (hoy o hasta 2 días antes) |
+| `get_my_habits(challenge, day?)` | Participante | Hábitos con su estado del día, racha, total, últimos 14 días y actividad |
+
+`member_habit_stats(member)` (interna) calcula hábitos cumplidos, mejor racha y racha actual. Las condiciones de
+premio nuevas son `habits_count` (`count`, 1–10 000) y `streak` (`days`, 2–365); `list_challenge_rewards` devuelve
+`habitsDone`, `bestStreak` y `currentStreak` en `me`. Las medidas corporales usan la tabla `body_measurements`
+directamente (RLS de la fase 1: solo el dueño escribe; las ve quien puede ver su peso).
+
 ## Tu cuenta: exportar y eliminar (fase 6)
 
 | Función | Quién | Qué hace |
@@ -209,6 +232,8 @@ El superadministrador **no** tiene una excepción: no ve datos de salud por serl
 
 ## Pruebas
 
+`supabase/tests/07_habits.test.sql` agrega 34 aserciones de hábitos (permisos, ventana de días, puntos solo por hábitos del reto, rachas, premios por hábitos y racha que no se pierden, hábitos pausados, privacidad de agua y actividad, exportación).
+
 `supabase/tests/06_account.test.sql` agrega 19 aserciones de cuenta (la exportación solo trae tus datos, traspaso de admin y de propiedad, reto cancelado si queda vacío, borrado en cascada y clasificación después del borrado).
 
 `supabase/tests/05_rewards.test.sql` agrega 39 aserciones de premios (permisos, validaciones, condición cumplida al registrar, cantidad limitada, no se pierde un premio, asignación manual, estados de entrega, avisos, primer lugar al cerrar, borrado del admin).
@@ -236,4 +261,4 @@ Las pruebas SQL crean y borran sus propios usuarios y retos.
 
 `supabase/seed.sql` carga datos de demostración **solo en local** (`npx supabase db reset`): cuatro usuarios
 (`ana`, `beto`, `carla`, `dario` `@demo.local`, contraseña `Demo1234`) y el reto activo «Reto Primavera» con
-código `GRUP2345`, objetivos, dos semanas de registros y tres premios de ejemplo. `supabase db push` no lo envía a producción.
+código `GRUP2345`, objetivos, dos semanas de registros, tres premios de ejemplo y dos hábitos del reto. `supabase db push` no lo envía a producción.

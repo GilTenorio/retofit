@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ChallengeRewards, MyRewardStanding, Reward } from '../entities';
 import { myAssignment, nextReward, rewardProgress, rewardsLeft } from './rewards';
 
-const me: MyRewardStanding = { memberId: 'm1', progressPercent: 40, totalPoints: 120, rank: 3, finalRank: null, hasGoal: true };
+const me: MyRewardStanding = { memberId: 'm1', progressPercent: 40, totalPoints: 120, rank: 3, finalRank: null, hasGoal: true, habitsDone: 4, bestStreak: 3, currentStreak: 1 };
 
 function reward(partial: Partial<Reward>): Reward {
   return {
@@ -29,6 +29,15 @@ describe('rewardProgress', () => {
   it('manual o sin participar: sin avance', () => {
     expect(rewardProgress(reward({ conditionType: 'manual' }), me)).toBeNull();
     expect(rewardProgress(reward({ conditionType: 'goal_reached' }), null)).toBeNull();
+  });
+});
+
+describe('rewardProgress con hábitos', () => {
+  it('cuenta hábitos cumplidos y mejor racha', () => {
+    expect(rewardProgress(reward({ conditionType: 'habits_count', params: { count: 10 } }), me))
+      .toEqual({ kind: 'habits', current: 4, target: 10, remaining: 6, ratio: 0.4 });
+    expect(rewardProgress(reward({ conditionType: 'streak', params: { days: 3 } }), me))
+      .toEqual({ kind: 'streak', current: 3, target: 3, remaining: 0, ratio: 1 });
   });
 });
 

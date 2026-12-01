@@ -14,6 +14,8 @@ const PAGES: [string, string][] = [
   ['#/tabs/profile', 'ion-title'],
   ['#/settings', 'ion-title'],
   [`#/log?challenge=${DEMO_CHALLENGE}`, '[data-testid=log-weight]'],
+  [`#/challenges/${DEMO_CHALLENGE}/habits`, '[data-testid=habit-stats]'],
+  [`#/challenges/${DEMO_CHALLENGE}/measurements`, '[data-testid=measure-save]'],
 ];
 
 test('pantallas principales sin fallas graves de accesibilidad', async ({ page, browserName }) => {

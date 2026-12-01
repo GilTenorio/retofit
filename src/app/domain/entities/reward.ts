@@ -22,7 +22,9 @@ export type RewardConditionType =
   | 'manual';
 
 /** Condiciones que el motor de recompensas evalúa hoy (las demás quedan para fases futuras). */
-export const SUPPORTED_REWARD_CONDITIONS = ['rank_position', 'goal_reached', 'progress_percent', 'points_total', 'manual'] as const;
+export const SUPPORTED_REWARD_CONDITIONS = [
+  'rank_position', 'goal_reached', 'progress_percent', 'points_total', 'habits_count', 'streak', 'manual',
+] as const;
 export type SupportedRewardCondition = (typeof SUPPORTED_REWARD_CONDITIONS)[number];
 
 export const REWARD_TYPES: RewardType[] = ['money', 'gift_card', 'product', 'experience', 'recognition', 'virtual_trophy', 'surprise', 'custom'];
@@ -31,6 +33,10 @@ export interface RewardParams {
   position?: number;
   percent?: number;
   points?: number;
+  /** habits_count: hábitos del reto cumplidos. */
+  count?: number;
+  /** streak: días seguidos con al menos un hábito del reto. */
+  days?: number;
 }
 
 export type RewardAssignmentStatus = 'locked' | 'available' | 'earned' | 'pending_delivery' | 'delivered';
@@ -73,6 +79,9 @@ export interface MyRewardStanding {
   rank: number | null;
   finalRank: number | null;
   hasGoal: boolean;
+  habitsDone: number;
+  bestStreak: number;
+  currentStreak: number;
 }
 
 /** Recompensas de un reto, como las devuelve list_challenge_rewards. */
