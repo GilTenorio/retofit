@@ -21,6 +21,7 @@ En `supabase/migrations/`, aplicadas en orden por nombre:
 | `20261201045335_account_data.sql` | Fase 6: `export_my_data()`, `prepare_account_deletion()` y auditoría que tolera el borrado en cascada de una cuenta |
 | `20261201055000_habits_activity.sql` | Fase 7: tabla `daily_activity`, API de hábitos, puntos por hábito, rachas y premios `habits_count` y `streak` |
 | `20261201060000_photos_offline_group.sql` | Fase 8: tabla `progress_photos`, `weight_records.client_id`, meta grupal (`group_goal`) e invitaciones por correo |
+| `20261201071000_periodic_rewards.sql` | Fase 9: premios por semana o por mes (`rewards.recurrence`, `reward_assignments.period_start`) |
 | `20261201070000_superadmin_badges.sql` | Fase 9: insignias avanzadas, `get_my_badge_progress`, tabla `app_settings`, suspensión de cuentas y funciones `admin_*` del superadministrador |
 
 Nunca edites una migración ya aplicada en producción: crea una nueva con `npx supabase migration new <nombre>`.
@@ -155,6 +156,18 @@ crear retos a quien no sea superadmin.
 
 `get_my_badge_progress()` devuelve lo mejor de todos tus retos (racha de peso, racha de hábitos, puntos y retos
 terminados) para mostrar cuánto falta.
+
+## Premios por semana o por mes (fase 9)
+
+- `rewards.recurrence`: `none` (una vez), `weekly` (lunes a domingo) o `monthly` (mes calendario), en la zona del reto.
+- Condiciones posibles en un premio periódico: `rank_position` (lugar por puntos del periodo), `points_total`
+  (puntos del periodo) y `habits_count` (hábitos del reto cumplidos en el periodo). La cantidad es por periodo.
+- `evaluate_periodic_rewards(reto)` cierra cada periodo **un día después** de su último día (para quien registra
+  tarde) y lo marca en `reward_period_evaluations` para darlo una sola vez. La llama `refresh_challenge_statuses`
+  (pg_cron cada 30 min y al abrir la app). Empate en lugar: quien sumó primero.
+- `reward_assignments.period_start` guarda el periodo ganado; la unicidad es por premio, persona y periodo.
+- Los premios periódicos no se asignan a mano. `list_challenge_rewards` devuelve `recurrence`, `periodStart` de cada
+  ganador y `me.week` / `me.month` (puntos, hábitos y lugar del periodo en curso).
 
 ## Fotos, registro sin conexión, meta grupal e invitaciones (fase 8)
 

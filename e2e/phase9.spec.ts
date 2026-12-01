@@ -70,7 +70,11 @@ test('el admin crea un premio que se gana cada semana', async ({ page }) => {
   await page.locator('ion-popover ion-item', { hasText: 'Cada semana' }).click();
   await visible(page, '[data-testid=reward-condition]').click();
   await page.locator('ion-popover ion-item', { hasText: 'Puntos en el periodo' }).click();
-  await visible(page, '[data-testid=reward-param] input').fill('20');
+  const param = visible(page, '[data-testid=reward-param] input');
+  await expect(param).toHaveValue('500');
+  await param.fill('');
+  await param.fill('20');
+  await expect(param).toHaveValue('20');
   await visible(page, '[data-testid=reward-save]').click();
   await expect(page).toHaveURL(/#\/tabs\/rewards/);
   const card = visible(page, '[data-testid=reward-card]').filter({ hasText: reward });

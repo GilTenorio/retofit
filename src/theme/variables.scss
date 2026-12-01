@@ -1,68 +1,91 @@
-/* Paleta RetoFit: verde esmeralda (principal) y dorado (recompensas). */
+/* Paleta RetoFit «Inferno»: negro, rojo fuego y naranja. Intensa y enfocada en constancia y competencia.
+   Referencia: negro #140b0c, vino #2b1416, rojo fuego #ff4a2b, naranja #ffa62b, crema #fff1e8. */
 :root {
   --ion-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  /* Esmeralda 700: contraste AA (≥ 4.5:1) con texto blanco y sobre el fondo claro. */
-  --ion-color-primary: #047857;
-  --ion-color-primary-rgb: 4, 120, 87;
+  /* Rojo fuego oscurecido: contraste AA (≥ 4.5:1) con texto blanco y sobre el fondo crema. */
+  --ion-color-primary: #c2301a;
+  --ion-color-primary-rgb: 194, 48, 26;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #046a4d;
-  --ion-color-primary-tint: #1d8568;
+  --ion-color-primary-shade: #ab2a17;
+  --ion-color-primary-tint: #c84531;
 
-  --ion-color-secondary: #0f766e;
-  --ion-color-secondary-rgb: 15, 118, 110;
+  --ion-color-secondary: #b45309;
+  --ion-color-secondary-rgb: 180, 83, 9;
   --ion-color-secondary-contrast: #ffffff;
   --ion-color-secondary-contrast-rgb: 255, 255, 255;
-  --ion-color-secondary-shade: #0d6861;
-  --ion-color-secondary-tint: #27847c;
+  --ion-color-secondary-shade: #9e4908;
+  --ion-color-secondary-tint: #bc6422;
 
-  --ion-color-tertiary: #6366f1;
-  --ion-color-tertiary-rgb: 99, 102, 241;
+  --ion-color-tertiary: #7c2d12;
+  --ion-color-tertiary-rgb: 124, 45, 18;
   --ion-color-tertiary-contrast: #ffffff;
   --ion-color-tertiary-contrast-rgb: 255, 255, 255;
-  --ion-color-tertiary-shade: #575ad4;
-  --ion-color-tertiary-tint: #7375f2;
+  --ion-color-tertiary-shade: #6d2810;
+  --ion-color-tertiary-tint: #89422a;
 
-  --rf-gold: #d4a017;
-  /* Dorado para TEXTO sobre fondo claro (el dorado brillante no llega a 4.5:1). */
-  --rf-gold-text: #8a6500;
-  --rf-gold-soft: rgba(212, 160, 23, 0.14);
+  /* Naranja para premios e insignias. */
+  --rf-gold: #f59e0b;
+  /* Naranja para TEXTO sobre fondo claro (el brillante no llega a 4.5:1). */
+  --rf-gold-text: #9a4a00;
+  --rf-gold-soft: rgba(255, 166, 43, 0.16);
   --rf-radius: 20px;
   --rf-card-bg: #ffffff;
-  --rf-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.06);
-  --ion-background-color: #f4f7f5;
-  --ion-toolbar-background: #f4f7f5;
+  --rf-card-shadow: 0 1px 2px rgba(43, 20, 22, 0.08), 0 4px 16px rgba(43, 20, 22, 0.08);
+  --rf-hero-gradient: linear-gradient(135deg, #ff4a2b 0%, #ffa62b 100%);
+  --ion-background-color: #fff6f0;
+  --ion-toolbar-background: #fff6f0;
   --ion-tab-bar-background: #ffffff;
 }
 
 /* Color personalizado de Ionic para premios: color="gold" */
 .ion-color-gold {
   --ion-color-base: var(--rf-gold);
-  --ion-color-base-rgb: 212, 160, 23;
-  --ion-color-contrast: #1f1600;
-  --ion-color-contrast-rgb: 31, 22, 0;
-  --ion-color-shade: #bb8d14;
-  --ion-color-tint: #d8aa2e;
+  --ion-color-base-rgb: 245, 158, 11;
+  --ion-color-contrast: #1f1000;
+  --ion-color-contrast-rgb: 31, 16, 0;
+  --ion-color-shade: #d88b0a;
+  --ion-color-tint: #f6a823;
 }
 
+/* Modo oscuro: el look principal de Inferno. */
 .ion-palette-dark,
 .ion-palette-dark.ios,
 .ion-palette-dark.md {
-  --ion-color-primary: #34d399;
-  --ion-color-primary-rgb: 52, 211, 153;
-  --ion-color-primary-contrast: #04281c;
-  --ion-color-primary-contrast-rgb: 4, 40, 28;
-  --ion-color-primary-shade: #2eba87;
-  --ion-color-primary-tint: #48d7a3;
+  --ion-color-primary: #ff5a3c;
+  --ion-color-primary-rgb: 255, 90, 60;
+  --ion-color-primary-contrast: #1a0a08;
+  --ion-color-primary-contrast-rgb: 26, 10, 8;
+  --ion-color-primary-shade: #e04f35;
+  --ion-color-primary-tint: #ff6b50;
 
-  --rf-gold: #f5c542;
-  --rf-gold-text: #f5c542;
-  --rf-gold-soft: rgba(245, 197, 66, 0.16);
-  --rf-card-bg: #13221c;
-  --rf-card-shadow: none;
-  --ion-background-color: #0b1712;
-  --ion-toolbar-background: #0b1712;
-  --ion-tab-bar-background: #10201a;
-  --ion-item-background: #13221c;
+  --ion-color-secondary: #ffa62b;
+  --ion-color-secondary-rgb: 255, 166, 43;
+  --ion-color-secondary-contrast: #1f1000;
+  --ion-color-secondary-contrast-rgb: 31, 16, 0;
+  --ion-color-secondary-shade: #e09226;
+  --ion-color-secondary-tint: #ffaf40;
+
+  --ion-color-tertiary: #ffd8c2;
+  --ion-color-tertiary-rgb: 255, 216, 194;
+  --ion-color-tertiary-contrast: #1a0a08;
+  --ion-color-tertiary-contrast-rgb: 26, 10, 8;
+  --ion-color-tertiary-shade: #e0beab;
+  --ion-color-tertiary-tint: #ffdcc8;
+
+  --ion-text-color: #fff1e8;
+  --ion-text-color-rgb: 255, 241, 232;
+
+  --rf-gold: #ffa62b;
+  --rf-gold-text: #ffb347;
+  --rf-gold-soft: rgba(255, 166, 43, 0.16);
+  --rf-card-bg: #2b1416;
+  --rf-card-shadow: 0 0 0 1px rgba(255, 90, 60, 0.08);
+  --ion-background-color: #140b0c;
+  --ion-background-color-rgb: 20, 11, 12;
+  --ion-toolbar-background: #140b0c;
+  --ion-tab-bar-background: #1d0f10;
+  --ion-item-background: #2b1416;
+  --ion-card-background: #2b1416;
 }

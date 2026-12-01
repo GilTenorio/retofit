@@ -35,6 +35,6 @@ export class ThemeService {
     const pref = this._preference();
     const dark = pref === 'dark' || (pref === 'system' && this.media.matches);
     document.documentElement.classList.toggle('ion-palette-dark', dark);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0b1f17' : '#059669');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#140b0c' : '#c2301a');
   }
 }

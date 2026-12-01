@@ -6,7 +6,7 @@ import { ModalController } from '@ionic/angular/modal-controller';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Celebration } from '../../domain/entities';
 
-const COLORS = ['var(--ion-color-primary)', 'var(--rf-gold)', '#f472b6', '#60a5fa', '#a78bfa'];
+const COLORS = ['var(--ion-color-primary)', 'var(--rf-gold)', '#ff4a2b', '#ffa62b', '#fff1e8'];
 
 /** Pantalla de festejo: insignia nueva o cierre del reto. Confeti solo con CSS (se apaga con "reducir movimiento"). */
 @Component({

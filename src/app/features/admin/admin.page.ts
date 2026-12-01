@@ -406,7 +406,7 @@ export class AdminPage implements ViewWillEnter {
   }
 
   protected statusColor(s: ChallengeStatus): string {
-    return s === 'active' ? 'success' : s === 'pending' ? 'warning' : s === 'cancelled' ? 'danger' : 'medium';
+    return s === 'active' ? 'secondary' : s === 'pending' ? 'warning' : s === 'cancelled' ? 'danger' : 'medium';
   }
 
   protected day(iso: string): string {

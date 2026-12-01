@@ -26,7 +26,7 @@ export function timelineLabel(
 export function statusColor(status: ChallengeStatus): string {
   switch (status) {
     case 'active':
-      return 'success';
+      return 'secondary';
     case 'pending':
       return 'warning';
     case 'cancelled':

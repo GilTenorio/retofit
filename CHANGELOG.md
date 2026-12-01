@@ -20,10 +20,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
   y al tocar una insignia se ve qué pide.
 - **App nativa con Capacitor 9:** `npm run build:native` y `npm run cap:android` para compilar la app de Android en tu PC.
   En la app nativa no hay service worker, los enlaces de invitación apuntan a la PWA pública y el botón de Google se oculta.
-- `get_my_badge_progress`, funciones `admin_*`, tabla `app_settings` y 39 pruebas SQL nuevas.
+- **Premios por intervalo:** un premio se puede ganar **cada semana** (lunes a domingo) o **cada mes**, por lugar en
+  puntos del periodo, puntos o hábitos del periodo. La cantidad es por periodo y se entrega sola al día siguiente de
+  cerrar el periodo (martes o día 2). En Premios se ve tu avance de la semana o el mes y quién ganó cada periodo.
+- `get_my_badge_progress`, funciones `admin_*`, tabla `app_settings`, premios por periodo y 51 pruebas SQL nuevas.
 
 ### Cambiado
 
+- **Nuevo estilo «Inferno»:** negro, rojo fuego y naranja. El modo oscuro es el look principal; el claro usa
+  fondo crema con rojo fuego más oscuro para mantener buen contraste. Iconos de la app nuevos.
 - El primer superadministrador se nombra desde el SQL Editor de Supabase (ver DEPLOYMENT.md).
 
 ## [0.8.0] - 2026-12-01

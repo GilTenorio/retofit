@@ -6,14 +6,14 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parent.parent / 'public' / 'icons'
-EMERALD = (5, 150, 105)
-EMERALD_DARK = (4, 120, 87)
-GOLD = (245, 197, 66)
+EMERALD = (255, 90, 43)  # rojo fuego (paleta Inferno)
+EMERALD_DARK = (176, 30, 22)  # rojo profundo
+GOLD = (255, 166, 43)  # naranja
 WHITE = (255, 255, 255)
 
 
 def draw_mark(size: int, safe: float) -> Image.Image:
-    """Fondo esmeralda a sangre completa con un anillo de progreso blanco y un punto dorado."""
+    """Fondo rojo fuego a sangre completa con un anillo de progreso blanco y un punto dorado."""
     scale = 4  # supermuestreo para bordes suaves
     s = size * scale
     img = Image.new('RGB', (s, s), EMERALD)

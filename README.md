@@ -4,7 +4,7 @@ Aplicación web progresiva (PWA) para organizar **retos grupales de pérdida de 
 registro de avances, clasificaciones justas y recompensas personalizables. Se instala desde el navegador en
 iPhone, Android, Windows y macOS, sin tiendas de aplicaciones.
 
-> Estado: **fase 9**: panel de superadministrador, 9 insignias nuevas con su avance y app nativa de Android con Capacitor. Antes: fotos privadas, peso sin conexión, meta grupal e invitaciones por correo (fase 8), hábitos y medidas (fase 7) y el MVP (fases 1 a 6). Las 9 fases del plan original están completas. Ver [ROADMAP.md](ROADMAP.md).
+> Estado: **fase 9**: panel de superadministrador, 9 insignias nuevas con su avance, premios por semana o por mes, estilo «Inferno» y app nativa de Android con Capacitor. Antes: fotos privadas, peso sin conexión, meta grupal e invitaciones por correo (fase 8), hábitos y medidas (fase 7) y el MVP (fases 1 a 6). Las 9 fases del plan original están completas. Ver [ROADMAP.md](ROADMAP.md).
 
 ## Principios
 
