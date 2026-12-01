@@ -18,7 +18,8 @@ import { ToastController } from '@ionic/angular/toast-controller';
 import type { ViewWillEnter } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
-  ChallengeRewards, REWARD_TYPES, RewardParams, RewardType, SUPPORTED_REWARD_CONDITIONS, SupportedRewardCondition,
+  ChallengeRewards, PERIODIC_REWARD_CONDITIONS, REWARD_RECURRENCES, REWARD_TYPES, RewardParams, RewardRecurrence, RewardType,
+  SUPPORTED_REWARD_CONDITIONS, SupportedRewardCondition,
 } from '../../domain/entities';
 import { RewardRepository } from '../../data/repositories/reward.repository';
 import { errorToMessageKey } from '../../core/errors/error-message';
@@ -104,17 +105,27 @@ const PARAM_MAX: Record<keyof RewardParams, number> = { position: 100, percent: 
 
           <div class="card fields">
             <h2>{{ 'rewardEditor.condition' | translate }}</h2>
+            <ion-select fill="outline" labelPlacement="floating" interface="popover" [label]="'rewardEditor.recurrenceLabel' | translate"
+              [value]="recurrence()" (ionChange)="setRecurrence($event.detail.value)" data-testid="reward-recurrence">
+              @for (rc of recurrences; track rc) { <ion-select-option [value]="rc">{{ 'rewardEditor.recurrence.' + rc | translate }}</ion-select-option> }
+            </ion-select>
             <ion-select fill="outline" labelPlacement="floating" interface="popover" [label]="'rewardEditor.conditionLabel' | translate"
               [value]="condition()" (ionChange)="setCondition($event.detail.value)" data-testid="reward-condition">
-              @for (c of conditions; track c) { <ion-select-option [value]="c">{{ 'rewardEditor.conditions.' + c | translate }}</ion-select-option> }
+              @for (c of availableConditions(); track c) {
+                <ion-select-option [value]="c">{{ (recurrence() === 'none' ? 'rewardEditor.conditions.' : 'rewardEditor.periodicConditions.') + c | translate }}</ion-select-option>
+              }
             </ion-select>
             @if (paramKey(); as k) {
               <ion-input type="number" inputmode="numeric" fill="outline" labelPlacement="floating" [min]="1" [max]="paramMax()"
                 [label]="'rewardEditor.' + k | translate" [value]="paramText()" (ionInput)="paramText.set($any($event.target).value ?? '')"
                 data-testid="reward-param" />
             }
-            <p class="help">{{ 'rewardEditor.conditionHelp.' + condition() | translate }}</p>
-            @if (condition() !== 'manual' && condition() !== 'rank_position') {
+            @if (recurrence() === 'none') {
+              <p class="help">{{ 'rewardEditor.conditionHelp.' + condition() | translate }}</p>
+            } @else {
+              <p class="help">{{ 'rewardEditor.periodicHelp.' + recurrence() | translate }}</p>
+            }
+            @if (recurrence() === 'none' && condition() !== 'manual' && condition() !== 'rank_position') {
               <p class="help muted">{{ 'rewardEditor.quantityFirst' | translate }}</p>
             }
           </div>
@@ -186,6 +197,10 @@ export class RewardEditorPage implements ViewWillEnter {
   protected readonly deliveryDate = signal('');
   protected readonly condition = signal<SupportedRewardCondition>('rank_position');
   protected readonly paramText = signal('1');
+  protected readonly recurrence = signal<RewardRecurrence>('none');
+  protected readonly recurrences = REWARD_RECURRENCES;
+  protected readonly availableConditions = computed<readonly SupportedRewardCondition[]>(() =>
+    this.recurrence() === 'none' ? SUPPORTED_REWARD_CONDITIONS : PERIODIC_REWARD_CONDITIONS);
 
   protected readonly backUrl = computed(() => `/tabs/rewards?challenge=${this.id()}`);
   protected readonly paramKey = computed(() => PARAM_OF[this.condition()] ?? null);
@@ -231,12 +246,18 @@ export class RewardEditorPage implements ViewWillEnter {
         this.condition.set(supported ? (r.conditionType as SupportedRewardCondition) : 'manual');
         const key = PARAM_OF[this.condition()];
         if (key) this.paramText.set(String(r.params[key] ?? 1));
+        this.recurrence.set(r.recurrence ?? 'none');
       }
     } catch (e) {
       this.errorKey.set(errorToMessageKey(e));
     } finally {
       this.loading.set(false);
     }
+  }
+
+  protected setRecurrence(r: RewardRecurrence): void {
+    this.recurrence.set(r);
+    if (r !== 'none' && !(PERIODIC_REWARD_CONDITIONS as readonly string[]).includes(this.condition())) this.setCondition('rank_position');
   }
 
   protected setCondition(c: SupportedRewardCondition): void {
@@ -264,6 +285,7 @@ export class RewardEditorPage implements ViewWillEnter {
         deliveryDate: this.deliveryDate() || null,
         conditionType: this.condition(),
         params: key ? { [key]: this.param() } : {},
+        recurrence: this.recurrence(),
       });
       await this.toast('rewardEditor.saved');
       await this.router.navigateByUrl(this.backUrl(), { replaceUrl: true });

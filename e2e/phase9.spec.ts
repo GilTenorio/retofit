@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { login, unique, visible } from './helpers';
+import { DEMO_CHALLENGE, login, unique, visible } from './helpers';
 
 test('el superadministrador ve el panel y publica un aviso para todos', async ({ page, browserName }) => {
   await login(page, 'dario@demo.local');
@@ -59,4 +59,22 @@ test('las insignias bloqueadas muestran cuánto falta', async ({ page }) => {
   await veteran.locator('button').click();
   await expect(page.locator('ion-alert')).toContainText('Terminaste 3 retos');
   await page.locator('ion-alert button', { hasText: 'Cerrar' }).click();
+});
+
+test('el admin crea un premio que se gana cada semana', async ({ page }) => {
+  await login(page, 'ana@demo.local');
+  const reward = unique('Premio semanal');
+  await page.goto(`#/challenges/${DEMO_CHALLENGE}/rewards/new`);
+  await visible(page, '[data-testid=reward-name] input').fill(reward);
+  await visible(page, '[data-testid=reward-recurrence]').click();
+  await page.locator('ion-popover ion-item', { hasText: 'Cada semana' }).click();
+  await visible(page, '[data-testid=reward-condition]').click();
+  await page.locator('ion-popover ion-item', { hasText: 'Puntos en el periodo' }).click();
+  await visible(page, '[data-testid=reward-param] input').fill('20');
+  await visible(page, '[data-testid=reward-save]').click();
+  await expect(page).toHaveURL(/#\/tabs\/rewards/);
+  const card = visible(page, '[data-testid=reward-card]').filter({ hasText: reward });
+  await expect(card.locator('[data-testid=reward-recurrence]')).toContainText('Cada semana');
+  await expect(card).toContainText('Juntar 20 puntos en la semana');
+  await expect(card.locator('[data-testid=reward-assign]')).toHaveCount(0);
 });

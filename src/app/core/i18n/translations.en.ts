@@ -62,7 +62,10 @@ export const EN: DeepStringRecord<typeof ES_MX> = {
     reward: {
       quantityBelow: 'There are already more winners than that quantity.', soldOut: 'There are no rewards left.',
       alreadyHas: 'That person already has this reward.', notMember: 'That person is no longer in the challenge.',
-      params: 'Check the reward condition.', notFound: 'This reward no longer exists.', quantity: 'The quantity is not valid.',
+      params: 'Check the reward condition.',
+      periodicCondition: 'A weekly or monthly reward can only be by place, points or habits in the period.',
+      recurrenceLocked: "You can't change how often it's won because the reward already has winners.",
+      periodicManual: 'Weekly and monthly rewards are handed out automatically when each period closes.', notFound: 'This reward no longer exists.', quantity: 'The quantity is not valid.',
     },
     challenge: {
       timezone: 'The time zone is not valid.', startInPast: "The start date can't be before today.",
@@ -277,6 +280,22 @@ export const EN: DeepStringRecord<typeof ES_MX> = {
       met: 'You already meet the condition', noGoal: 'Set your goal to compete for this reward',
     },
     finalOnly: 'Handed out when the challenge ends.',
+    periodic: {
+      weekly: {
+        rank_position: 'Finish place {{position}} in points for the week', points_total: 'Earn {{points}} points in the week',
+        habits_count: 'Complete {{count}} challenge habits in the week',
+      },
+      monthly: {
+        rank_position: 'Finish place {{position}} in points for the month', points_total: 'Earn {{points}} points in the month',
+        habits_count: 'Complete {{count}} challenge habits in the month',
+      },
+    },
+    every: { weekly: 'Every week', monthly: 'Every month' },
+    perPeriod: '{{quantity}} per period', wonTimes: 'you won it {{count}} times', weekOf: 'week of {{date}}',
+    periodHint: {
+      weekly: 'Weeks run Monday to Sunday. Handed out on Tuesday to whoever qualifies.',
+      monthly: 'Handed out on the 2nd of the next month to whoever qualifies.',
+    },
     winners: 'Winners', noWinners: 'Nobody has won it yet.',
     assign: 'Give to someone', assignTitle: 'Give reward', assignConfirm: 'Give', assignDone: 'Reward given.',
     noMembersLeft: 'Every participant already has this reward.',
@@ -293,7 +312,13 @@ export const EN: DeepStringRecord<typeof ES_MX> = {
     description: 'Description (optional)', type: 'Type', icon: 'Icon', value: 'Value (optional)', currency: 'Currency',
     moneyNote: 'The value is for reference only: RetoFit does not process payments or transfers.',
     quantity: 'Quantity', quantityHelp: 'How many people can win it.', deliveryDate: 'Delivery date (optional)',
-    condition: 'How is it won?', conditionLabel: 'Condition',
+    condition: 'How is it won?', conditionLabel: 'Condition', recurrenceLabel: 'How often?',
+    recurrence: { none: 'Just once', weekly: 'Every week', monthly: 'Every month' },
+    periodicConditions: { rank_position: 'Place in points for the period', points_total: 'Points in the period', habits_count: 'Habits in the period' },
+    periodicHelp: {
+      weekly: 'Can be won again every week (Monday to Sunday). The quantity is per week and it is handed out automatically on Tuesday.',
+      monthly: 'Can be won again every month. The quantity is per month and it is handed out automatically on the 2nd of the next month.',
+    },
     conditions: {
       rank_position: 'Place in the final ranking', goal_reached: 'Reach their goal', progress_percent: 'Progress percentage',
       points_total: 'Total points', habits_count: 'Habits completed', streak: 'Habit streak', group_goal: 'Group goal', manual: 'I give it out',

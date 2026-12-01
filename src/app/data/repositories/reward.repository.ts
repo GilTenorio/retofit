@@ -45,6 +45,7 @@ export class RewardRepository {
       p_delivery_date: input.deliveryDate,
       p_condition_type: input.conditionType,
       p_params: input.params,
+      p_recurrence: input.recurrence,
     });
     if (error) throw error;
     return data as Uuid;

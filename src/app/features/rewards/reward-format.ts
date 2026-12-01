@@ -7,6 +7,9 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
 export function conditionText(reward: Reward, t: Translate): string {
   const known = ['rank_position', 'goal_reached', 'progress_percent', 'points_total', 'habits_count', 'streak', 'group_goal', 'manual'];
   if (!known.includes(reward.conditionType)) return t('rewards.conditions.unsupported');
+  if (reward.recurrence && reward.recurrence !== 'none') {
+    return t(`rewards.periodic.${reward.recurrence}.${reward.conditionType}`, { ...reward.params });
+  }
   return t(`rewards.conditions.${reward.conditionType}`, { ...reward.params });
 }
 

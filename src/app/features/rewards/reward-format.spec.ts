@@ -3,7 +3,7 @@ import { MyRewardStanding, Reward } from '../../domain/entities';
 import { conditionText, remainingText, valueText } from './reward-format';
 
 const t = (key: string, params?: Record<string, unknown>) => `${key}${params ? JSON.stringify(params) : ''}`;
-const me: MyRewardStanding = { memberId: 'm', progressPercent: 30, totalPoints: 10, rank: 2, finalRank: null, hasGoal: true, habitsDone: 4, bestStreak: 3, currentStreak: 1, groupProgress: 35 };
+const me: MyRewardStanding = { memberId: 'm', progressPercent: 30, totalPoints: 10, rank: 2, finalRank: null, hasGoal: true, habitsDone: 4, bestStreak: 3, currentStreak: 1, groupProgress: 35, week: null, month: null };
 const reward = { conditionType: 'points_total', params: { points: 50 } } as Reward;
 
 describe('reward-format', () => {

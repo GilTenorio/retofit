@@ -1,6 +1,6 @@
 import {
   AppNotification, ChallengeRewards, ChallengeStatus, NOTIFICATION_TYPES, NotificationType, Reward, RewardAssignmentStatus,
-  RewardConditionType, RewardParams, RewardType,
+  PeriodStanding, RewardConditionType, RewardParams, RewardRecurrence, RewardType,
 } from '../../domain/entities';
 
 type Num = number | string | null | undefined;
@@ -14,7 +14,7 @@ export interface ChallengeRewardsJson {
   status: ChallengeStatus;
   isAdmin: boolean;
   me: { memberId: string; progressPercent: Num; totalPoints: Num; rank: number | null; finalRank: number | null; hasGoal: boolean;
-    habitsDone?: Num; bestStreak?: Num; currentStreak?: Num } | null;
+    habitsDone?: Num; bestStreak?: Num; currentStreak?: Num; week?: PeriodJson | null; month?: PeriodJson | null } | null;
   rewards: {
     id: string;
     name: string;
@@ -27,6 +27,7 @@ export interface ChallengeRewardsJson {
     deliveryDate: string | null;
     conditionType: RewardConditionType;
     params: Record<string, Num>;
+    recurrence?: RewardRecurrence;
     winners: {
       assignmentId: string;
       memberId: string;
@@ -38,15 +39,22 @@ export interface ChallengeRewardsJson {
       deliveredAt: string | null;
       manual: boolean;
       note: string | null;
+      periodStart?: string | null;
     }[];
   }[];
   members: { memberId: string; displayName: string }[] | null;
   groupProgress?: Num;
 }
 
+interface PeriodJson { start: string; end: string; points: Num; habits: Num; rank: number | null }
+
+function mapPeriod(p: PeriodJson | null | undefined): PeriodStanding | null {
+  return p ? { start: p.start, end: p.end, points: num(p.points), habits: num(p.habits), rank: p.rank ?? null } : null;
+}
+
 function mapParams(p: Record<string, Num> | null | undefined): RewardParams {
   const out: RewardParams = {};
-  for (const k of ['position', 'percent', 'points'] as const) {
+  for (const k of ['position', 'percent', 'points', 'count', 'days'] as const) {
     if (p && p[k] !== undefined && p[k] !== null) out[k] = Number(p[k]);
   }
   return out;
@@ -65,7 +73,8 @@ export function mapChallengeRewards(json: ChallengeRewardsJson): ChallengeReward
     deliveryDate: r.deliveryDate,
     conditionType: r.conditionType,
     params: mapParams(r.params),
-    winners: (r.winners ?? []).map((w) => ({ ...w })),
+    recurrence: r.recurrence ?? 'none',
+    winners: (r.winners ?? []).map((w) => ({ ...w, periodStart: w.periodStart ?? null })),
   }));
   return {
     challengeId: json.challengeId,
@@ -84,6 +93,8 @@ export function mapChallengeRewards(json: ChallengeRewardsJson): ChallengeReward
           bestStreak: num(json.me.bestStreak ?? 0),
           currentStreak: num(json.me.currentStreak ?? 0),
           groupProgress: num(json.groupProgress ?? 0),
+          week: mapPeriod(json.me.week),
+          month: mapPeriod(json.me.month),
         }
       : null,
     rewards,

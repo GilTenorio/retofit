@@ -27,6 +27,12 @@ export const SUPPORTED_REWARD_CONDITIONS = [
 ] as const;
 export type SupportedRewardCondition = (typeof SUPPORTED_REWARD_CONDITIONS)[number];
 
+/** Una sola vez (none) o una vez por periodo: semana lunes-domingo o mes calendario. */
+export type RewardRecurrence = 'none' | 'weekly' | 'monthly';
+export const REWARD_RECURRENCES: RewardRecurrence[] = ['none', 'weekly', 'monthly'];
+/** Condiciones que se pueden medir dentro de una semana o un mes. */
+export const PERIODIC_REWARD_CONDITIONS = ['rank_position', 'points_total', 'habits_count'] as const;
+
 export const REWARD_TYPES: RewardType[] = ['money', 'gift_card', 'product', 'experience', 'recognition', 'virtual_trophy', 'surprise', 'custom'];
 
 export interface RewardParams {
@@ -53,6 +59,8 @@ export interface RewardWinner {
   /** Asignada a mano por un admin. */
   manual: boolean;
   note: string | null;
+  /** En premios por semana o mes: primer día del periodo que ganó. */
+  periodStart: LocalDay | null;
 }
 
 export interface Reward {
@@ -68,7 +76,18 @@ export interface Reward {
   deliveryDate: LocalDay | null;
   conditionType: RewardConditionType;
   params: RewardParams;
+  recurrence: RewardRecurrence;
   winners: RewardWinner[];
+}
+
+/** Mis números en la semana o el mes en curso (para premios por periodo). */
+export interface PeriodStanding {
+  start: LocalDay;
+  end: LocalDay;
+  points: number;
+  habits: number;
+  /** Lugar por puntos del periodo (null si aún no sumo). */
+  rank: number | null;
 }
 
 export interface MyRewardStanding {
@@ -84,6 +103,8 @@ export interface MyRewardStanding {
   currentStreak: number;
   /** Promedio de avance del grupo (0–100), para la meta grupal. */
   groupProgress: number;
+  week: PeriodStanding | null;
+  month: PeriodStanding | null;
 }
 
 /** Recompensas de un reto, como las devuelve list_challenge_rewards. */
@@ -111,6 +132,7 @@ export interface RewardInput {
   deliveryDate: LocalDay | null;
   conditionType: SupportedRewardCondition;
   params: RewardParams;
+  recurrence: RewardRecurrence;
 }
 
 export type PointsReason = 'weight_log' | 'habit' | 'week_completed' | 'milestone' | 'goal_reached' | 'manual';

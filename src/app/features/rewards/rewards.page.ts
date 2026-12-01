@@ -21,7 +21,7 @@ import { ToastController } from '@ionic/angular/toast-controller';
 import type { ViewWillEnter } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ChallengeRewards, Reward, RewardWinner } from '../../domain/entities';
-import { RewardProgress, myAssignment, rewardProgress, rewardsLeft } from '../../domain/rules';
+import { RewardProgress, isPeriodic, myAssignment, myPeriodWins, rewardProgress, rewardsLeft } from '../../domain/rules';
 import { RewardRepository } from '../../data/repositories/reward.repository';
 import { errorToMessageKey } from '../../core/errors/error-message';
 import { I18nService } from '../../core/i18n/i18n.service';
@@ -105,7 +105,13 @@ import { conditionText, remainingText, valueText } from './reward-format';
                 @if (r.description) { <p class="desc">{{ r.description }}</p> }
                 <p class="cond"><ion-icon name="flag-outline" aria-hidden="true" /> {{ condition(r) }}</p>
                 <p class="meta muted">
+                  @if (periodic(r)) {
+                    <span class="period-chip" data-testid="reward-recurrence"><ion-icon name="refresh-outline" aria-hidden="true" /> {{ 'rewards.every.' + r.recurrence | translate }}</span>
+                    {{ 'rewards.perPeriod' | translate: { quantity: r.quantity } }}
+                    @if (periodWins(r); as n) { · {{ 'rewards.wonTimes' | translate: { count: n } }} }
+                  } @else {
                   {{ left > 0 ? ('rewards.left' | translate: { left: left, quantity: r.quantity }) : ('rewards.allClaimed' | translate) }}
+                  }
                   @if (r.deliveryDate) { · {{ 'rewards.delivery' | translate: { date: (r.deliveryDate | localDay: i18n.locale() : 'long') } }} }
                 </p>
 
@@ -119,7 +125,9 @@ import { conditionText, remainingText, valueText } from './reward-format';
                     </div>
                     <p>{{ remainingLabel(prog, d) }}</p>
                   </div>
-                  @if (r.conditionType === 'rank_position') { <p class="hint muted">{{ 'rewards.finalOnly' | translate }}</p> }
+                  @if (periodic(r)) {
+                    <p class="hint muted">{{ 'rewards.periodHint.' + r.recurrence | translate }}</p>
+                  } @else if (r.conditionType === 'rank_position') { <p class="hint muted">{{ 'rewards.finalOnly' | translate }}</p> }
                 }
 
                 @if (r.winners.length) {
@@ -128,13 +136,13 @@ import { conditionText, remainingText, valueText } from './reward-format';
                     @for (w of r.winners; track w.assignmentId) {
                       @if (d.isAdmin) {
                         <button type="button" class="winner admin" (click)="winnerActions(r, w)" data-testid="reward-winner">
-                          <span class="name">{{ w.displayName }}@if (w.isMe) { ({{ 'leaderboard.you' | translate }}) }</span>
+                          <span class="name">{{ w.displayName }}@if (w.isMe) { ({{ 'leaderboard.you' | translate }}) }@if (w.periodStart) { <small class="muted"> · {{ periodLabel(r, w.periodStart) }}</small> }</span>
                           <ion-badge [color]="statusColor(w.status)">{{ 'rewards.status.' + w.status | translate }}</ion-badge>
                           <ion-icon name="ellipsis-vertical" aria-hidden="true" />
                         </button>
                       } @else {
                         <div class="winner" data-testid="reward-winner">
-                          <span class="name">{{ w.displayName }}@if (w.isMe) { ({{ 'leaderboard.you' | translate }}) }</span>
+                          <span class="name">{{ w.displayName }}@if (w.isMe) { ({{ 'leaderboard.you' | translate }}) }@if (w.periodStart) { <small class="muted"> · {{ periodLabel(r, w.periodStart) }}</small> }</span>
                           <ion-badge [color]="statusColor(w.status)">{{ 'rewards.status.' + w.status | translate }}</ion-badge>
                         </div>
                       }
@@ -144,7 +152,7 @@ import { conditionText, remainingText, valueText } from './reward-format';
                   <p class="hint muted">{{ 'rewards.noWinners' | translate }}</p>
                 }
 
-                @if (d.isAdmin && left > 0 && d.status !== 'cancelled') {
+                @if (d.isAdmin && left > 0 && d.status !== 'cancelled' && !periodic(r)) {
                   <ion-button size="small" fill="clear" class="assign" (click)="assign(r)" data-testid="reward-assign">
                     <ion-icon aria-hidden="true" slot="start" name="person-add-outline" />{{ 'rewards.assign' | translate }}
                   </ion-button>
@@ -183,6 +191,7 @@ import { conditionText, remainingText, valueText } from './reward-format';
     .bar { height: 8px; border-radius: 4px; background: rgba(var(--ion-color-medium-rgb), 0.2); overflow: hidden; }
     .bar span { display: block; height: 100%; border-radius: 4px; background: var(--ion-color-primary); transition: width 0.4s ease; }
     .hint { margin: 0; font-size: 0.8rem; }
+    .period-chip { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--ion-color-primary); }
     .winners { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
     .label { margin: 0; font-size: 0.8rem; font-weight: 700; color: var(--ion-color-medium); text-transform: uppercase; letter-spacing: 0.04em; }
     .winner { display: flex; align-items: center; gap: 8px; padding: 6px 0; font: inherit; color: inherit; background: none; border: 0;
@@ -276,6 +285,22 @@ export class RewardsPage implements ViewWillEnter {
 
   protected assignment(r: Reward): RewardWinner | null {
     return myAssignment(r);
+  }
+
+  protected periodic(r: Reward): boolean {
+    return isPeriodic(r);
+  }
+
+  protected periodWins(r: Reward): number {
+    return myPeriodWins(r);
+  }
+
+  /** "Semana del 16 nov." o "noviembre 2026". */
+  protected periodLabel(r: Reward, start: string): string {
+    const d = new Date(`${start}T12:00:00`);
+    const loc = this.i18n.locale();
+    if (r.recurrence === 'monthly') return new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeric' }).format(d);
+    return this.i18n.instant('rewards.weekOf', { date: new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short' }).format(d) });
   }
 
   protected remaining(r: Reward): number {

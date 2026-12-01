@@ -57,7 +57,10 @@ export const ES_MX = {
     reward: {
       quantityBelow: 'Ya hay más ganadores que esa cantidad.', soldOut: 'Ya no quedan premios disponibles.',
       alreadyHas: 'Esa persona ya tiene este premio.', notMember: 'Esa persona ya no está en el reto.',
-      params: 'Revisa la condición del premio.', notFound: 'Este premio ya no existe.', quantity: 'La cantidad no es válida.',
+      params: 'Revisa la condición del premio.',
+      periodicCondition: 'Un premio por semana o mes solo puede ser por lugar, puntos o hábitos del periodo.',
+      recurrenceLocked: 'No puedes cambiar cada cuánto se gana porque el premio ya tiene ganadores.',
+      periodicManual: 'Los premios por semana o mes se entregan solos al cerrar cada periodo.', notFound: 'Este premio ya no existe.', quantity: 'La cantidad no es válida.',
     },
     challenge: {
       timezone: 'La zona horaria no es válida.', startInPast: 'La fecha de inicio no puede ser anterior a hoy.',
@@ -272,6 +275,22 @@ export const ES_MX = {
       met: 'Ya cumples la condición', noGoal: 'Define tu objetivo para participar por este premio',
     },
     finalOnly: 'Se entrega cuando termina el reto.',
+    periodic: {
+      weekly: {
+        rank_position: 'Quedar en el lugar {{position}} en puntos de la semana', points_total: 'Juntar {{points}} puntos en la semana',
+        habits_count: 'Cumplir {{count}} hábitos del reto en la semana',
+      },
+      monthly: {
+        rank_position: 'Quedar en el lugar {{position}} en puntos del mes', points_total: 'Juntar {{points}} puntos en el mes',
+        habits_count: 'Cumplir {{count}} hábitos del reto en el mes',
+      },
+    },
+    every: { weekly: 'Cada semana', monthly: 'Cada mes' },
+    perPeriod: '{{quantity}} por periodo', wonTimes: 'lo ganaste {{count}} veces', weekOf: 'semana del {{date}}',
+    periodHint: {
+      weekly: 'La semana va de lunes a domingo. Se entrega el martes a quien cumpla.',
+      monthly: 'Se entrega el día 2 del mes siguiente a quien cumpla.',
+    },
     winners: 'Ganadores', noWinners: 'Nadie lo ha ganado todavía.',
     assign: 'Asignar a alguien', assignTitle: 'Asignar premio', assignConfirm: 'Asignar', assignDone: 'Premio asignado.',
     noMembersLeft: 'Todos los participantes ya tienen este premio.',
@@ -288,7 +307,13 @@ export const ES_MX = {
     description: 'Descripción (opcional)', type: 'Tipo', icon: 'Icono', value: 'Valor (opcional)', currency: 'Moneda',
     moneyNote: 'El valor es solo informativo: RetoFit no procesa pagos ni transferencias.',
     quantity: 'Cantidad', quantityHelp: 'Cuántas personas pueden ganarlo.', deliveryDate: 'Fecha de entrega (opcional)',
-    condition: '¿Cómo se gana?', conditionLabel: 'Condición',
+    condition: '¿Cómo se gana?', conditionLabel: 'Condición', recurrenceLabel: '¿Cada cuánto?',
+    recurrence: { none: 'Una sola vez', weekly: 'Cada semana', monthly: 'Cada mes' },
+    periodicConditions: { rank_position: 'Lugar en puntos del periodo', points_total: 'Puntos en el periodo', habits_count: 'Hábitos en el periodo' },
+    periodicHelp: {
+      weekly: 'Se vuelve a ganar cada semana (lunes a domingo). La cantidad es por semana y se entrega solo el martes.',
+      monthly: 'Se vuelve a ganar cada mes. La cantidad es por mes y se entrega solo el día 2 del mes siguiente.',
+    },
     conditions: {
       rank_position: 'Lugar en la clasificación final', goal_reached: 'Cumplir su objetivo', progress_percent: 'Porcentaje de avance',
       points_total: 'Puntos acumulados', habits_count: 'Hábitos cumplidos', streak: 'Racha de hábitos', group_goal: 'Meta del grupo', manual: 'Lo asigno yo',
