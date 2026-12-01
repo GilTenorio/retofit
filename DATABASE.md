@@ -17,6 +17,7 @@ En `supabase/migrations/`, aplicadas en orden por nombre:
 | `20261201024603_advisor_fixes.sql` | Correcciones de `supabase db advisors`: `public_profiles` pasa de vista a la función `get_public_profiles()`, `search_path` fijo, `(select auth.uid())` en RLS, índices de llaves foráneas y una política por acción en `reward_rules` |
 | `20261201032222_progress_api.sql` | API de progreso (fase 3): `set_my_goal`, `unlock_goal`, `get_my_progress`; el objetivo ya no se escribe directo en la tabla |
 | `20261201035441_scoring_leaderboard.sql` | Fase 4: puntos e insignias automáticos al registrar peso, `get_leaderboard` con privacidad, cierre del reto con clasificación congelada |
+| `20261201042319_rewards_engine.sql` | Fase 5: premios que se ganan solos, `save_reward`, asignación manual, estados de entrega, `list_challenge_rewards` y avisos nuevos |
 
 Nunca edites una migración ya aplicada en producción: crea una nueva con `npx supabase migration new <nombre>`.
 Antes de subir cambios corre `npx supabase db advisors` (con el stack local levantado) y corrige lo que reporte.
@@ -82,6 +83,38 @@ Insignias (`user_achievements`, por reto): `first_step`, `week_completed`, `stre
 Constancia = días con registro / días transcurridos desde tu ingreso (semanas en retos semanales). Realtime:
 la app escucha `challenge_members` del reto abierto; cada recálculo cambia `updated_at`, así que la clasificación
 se refresca en los demás teléfonos en 1 a 2 segundos.
+
+## Premios y avisos (fase 5)
+
+Cada premio (`rewards`) tiene **una** condición (`reward_rules`) y una cantidad. El cliente ya no escribe en
+`rewards` ni en `reward_rules`: todo pasa por funciones. El valor monetario es solo informativo (no hay pagos).
+
+| Condición | Parámetro | Se gana |
+| --- | --- | --- |
+| `rank_position` | `position` (1–100) | Al terminar el reto, quien queda en ese lugar (`final_rank`) |
+| `goal_reached` | — | En cuanto llegas al 100 % de tu objetivo |
+| `progress_percent` | `percent` (1–100) | En cuanto llegas a ese % de tu objetivo |
+| `points_total` | `points` (1–100 000) | En cuanto juntas esos puntos |
+| `manual` | — | Lo asigna el admin |
+
+`evaluate_member_rewards(member)` corre después de los puntos en el trigger de registros de peso, al guardar un
+premio y al cerrar el reto. Respeta la cantidad (bloquea la fila del premio para que dos registros simultáneos no
+la rebasen; gana quien llega primero) y `eligible_member_ids` si se usa. Un premio ganado no se pierde aunque
+después cambie el avance; el admin puede quitarlo (DELETE con RLS en `reward_assignments`).
+
+Estados de `reward_assignments`: `earned` → `pending_delivery` → `delivered` (y de regreso si hubo un error).
+
+| Función | Quién | Qué hace |
+| --- | --- | --- |
+| `save_reward(challenge, reward?, name, …, condition, params)` | Admin | Crea o edita el premio y su condición; valida parámetros y que la cantidad no baje de los ganadores actuales; entrega los que ya se cumplen |
+| `assign_reward_manually(reward, member, note?)` | Admin | Da el premio a alguien (sirve para cualquier condición) |
+| `set_reward_assignment_status(assignment, status)` | Admin | Cambia el estado de entrega y avisa al ganador |
+| `list_challenge_rewards(challenge)` | Miembros y admins | Premios, condición, ganadores, mi avance (`me`) y, solo para admins, la lista de participantes |
+
+Avisos nuevos en `notifications`: `reward_earned` (al ganador), `reward_member_earned` (a los admins),
+`reward_status` (pendiente o entregado) y `challenge_started` (al iniciar el reto). La app los muestra en la pantalla
+de avisos con un contador en vivo (Realtime sobre `notifications`, filtrado por usuario) y `reward_earned` además
+como celebración.
 
 ## Relaciones
 
@@ -163,6 +196,8 @@ El superadministrador **no** tiene una excepción: no ve datos de salud por serl
 
 ## Pruebas
 
+`supabase/tests/05_rewards.test.sql` agrega 39 aserciones de premios (permisos, validaciones, condición cumplida al registrar, cantidad limitada, no se pierde un premio, asignación manual, estados de entrega, avisos, primer lugar al cerrar, borrado del admin).
+
 `supabase/tests/04_scoring.test.sql` agrega 30 aserciones de puntos (una vez por día, semana completa, hitos, borrar ajusta), insignias y avisos, privacidad de la clasificación, desempate y cierre congelado.
 
 `supabase/tests/03_progress.test.sql` agrega 25 aserciones de objetivos y registros (validaciones, bloqueo al iniciar, desbloqueo por el admin, auditoría, ventana de 7 días y de 48 h, borrado lógico, privacidad frente al admin, quien se une tarde).
@@ -186,4 +221,4 @@ Las pruebas SQL crean y borran sus propios usuarios y retos.
 
 `supabase/seed.sql` carga datos de demostración **solo en local** (`npx supabase db reset`): cuatro usuarios
 (`ana`, `beto`, `carla`, `dario` `@demo.local`, contraseña `Demo1234`) y el reto activo «Reto Primavera» con
-código `GRUP2345`, objetivos y dos semanas de registros. `supabase db push` no lo envía a producción.
+código `GRUP2345`, objetivos, dos semanas de registros y tres premios de ejemplo. `supabase db push` no lo envía a producción.

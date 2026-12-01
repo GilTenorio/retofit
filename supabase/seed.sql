@@ -88,4 +88,22 @@ from (values
 cross join generate_series(0, 13) as d
 where d % 2 = 0 or g.member_id <> 'bbbbbbbb-0000-4000-8000-000000000003';
 
+-- Premios de ejemplo (fase 5): se ganan solos con evaluate_challenge_rewards.
+insert into public.rewards (id, challenge_id, name, description, icon, type, monetary_value, currency, quantity, created_by)
+select v.id, 'aaaaaaaa-0000-4000-8000-000000000001', v.name, v.description, v.icon, v.type, v.value, 'MXN', v.quantity,
+       (select owner_id from public.challenges where id = 'aaaaaaaa-0000-4000-8000-000000000001')
+from (values
+  ('cccccccc-0000-4000-8000-000000000001'::uuid, 'Cena para dos', 'Para quien quede en primer lugar.', 'restaurant-outline', 'experience', 1200::numeric, 1),
+  ('cccccccc-0000-4000-8000-000000000002'::uuid, 'Tarjeta de regalo', 'Para los primeros dos en llegar al 25 % de su objetivo.', 'card-outline', 'gift_card', 500::numeric, 2),
+  ('cccccccc-0000-4000-8000-000000000003'::uuid, 'Botella térmica', 'Por juntar 200 puntos.', 'cafe-outline', 'product', null::numeric, 4)
+) as v(id, name, description, icon, type, value, quantity)
+on conflict (id) do nothing;
+
+insert into public.reward_rules (reward_id, condition_type, params) values
+  ('cccccccc-0000-4000-8000-000000000001', 'rank_position', '{"position": 1}'),
+  ('cccccccc-0000-4000-8000-000000000002', 'progress_percent', '{"percent": 25}'),
+  ('cccccccc-0000-4000-8000-000000000003', 'points_total', '{"points": 200}');
+
+select public.evaluate_challenge_rewards('aaaaaaaa-0000-4000-8000-000000000001');
+
 select set_config('retofit.internal', 'off', false);

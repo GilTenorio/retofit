@@ -44,4 +44,5 @@ export interface UserAchievement {
 /** Aviso que merece una celebración en pantalla. */
 export type Celebration =
   | { id: Uuid; type: 'achievement_unlocked'; code: AchievementCode; icon: string; challengeId: Uuid; challengeName: string }
-  | { id: Uuid; type: 'challenge_finished'; challengeId: Uuid; challengeName: string; rank: number; participants: number };
+  | { id: Uuid; type: 'challenge_finished'; challengeId: Uuid; challengeName: string; rank: number; participants: number }
+  | { id: Uuid; type: 'reward_earned'; challengeId: Uuid; challengeName: string; rewardName: string; icon: string };

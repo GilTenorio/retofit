@@ -8,7 +8,7 @@ import {
 } from '../mappers/scoring.mapper';
 
 const leaderboardKey = (id: Uuid) => `leaderboard:${id}`;
-const CELEBRATION_TYPES = ['achievement_unlocked', 'challenge_finished'];
+const CELEBRATION_TYPES = ['achievement_unlocked', 'challenge_finished', 'reward_earned'];
 
 /**
  * Puntos, insignias y clasificación. Todo lo calcula PostgreSQL (triggers y get_leaderboard);

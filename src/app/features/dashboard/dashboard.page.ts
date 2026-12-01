@@ -1,12 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonButton, IonContent, IonHeader, IonIcon, IonSkeletonText, IonTitle, IonToolbar, ViewWillEnter } from '@ionic/angular';
+import { IonButtons, IonButton, IonContent, IonHeader, IonIcon, IonSkeletonText, IonTitle, IonToolbar, ViewWillEnter } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
+import { NotificationBellComponent } from '../notifications/notification-bell.component';
 import { AuthService } from '../../core/auth/auth.service';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { ChallengeCardComponent } from '../challenges/challenge-card.component';
 import { ChallengesStore } from '../challenges/challenges.store';
-import { MyProgress } from '../../domain/entities';
+import { ChallengeRewards, MyProgress } from '../../domain/entities';
+import { nextReward } from '../../domain/rules';
+import { RewardRepository } from '../../data/repositories/reward.repository';
+import { NextRewardCardComponent } from '../rewards/next-reward-card.component';
 import { ProgressRepository } from '../../data/repositories/progress.repository';
 import { ProgressSummaryCardComponent } from '../progress/progress-summary-card.component';
 import { CelebrationService } from '../scoring/celebration.service';
@@ -15,12 +19,16 @@ import { CelebrationService } from '../scoring/celebration.service';
   selector: 'rf-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NotificationBellComponent, IonButtons,
     IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon, IonSkeletonText, RouterLink, TranslatePipe, EmptyStateComponent,
-    ChallengeCardComponent, ProgressSummaryCardComponent,
+    ChallengeCardComponent, ProgressSummaryCardComponent, NextRewardCardComponent,
   ],
   template: `
     <ion-header class="ion-no-border">
-      <ion-toolbar><ion-title class="brand-title">RetoFit</ion-title></ion-toolbar>
+      <ion-toolbar>
+        <ion-title class="brand-title">RetoFit</ion-title>
+        <ion-buttons slot="end"><rf-notification-bell /></ion-buttons>
+      </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
       <div class="page-container">
@@ -38,6 +46,10 @@ import { CelebrationService } from '../scoring/celebration.service';
             <div class="section-head"><h2>{{ 'progress.title' | translate }}</h2></div>
             @for (c of activeMine(); track c.id) {
               <rf-progress-summary-card [challenge]="c" [progress]="progressById()[c.id] ?? null" [unit]="unit()" />
+            }
+            @if (next(); as n) {
+              <rf-next-reward-card [challengeId]="n.data.challengeId" [challengeName]="n.data.challengeName" [reward]="n.reward"
+                [progress]="n.progress" [me]="n.data.me!" />
             }
           }
           <div class="section-head">
@@ -74,8 +86,20 @@ export class DashboardPage implements ViewWillEnter {
   protected readonly store = inject(ChallengesStore);
   private readonly progressRepo = inject(ProgressRepository);
   private readonly celebrations = inject(CelebrationService);
+  private readonly rewardRepo = inject(RewardRepository);
 
   protected readonly progressById = signal<Record<string, MyProgress>>({});
+  protected readonly rewardsById = signal<Record<string, ChallengeRewards>>({});
+  /** El premio más cercano entre todos mis retos activos. */
+  protected readonly next = computed(() => {
+    let best: { data: ChallengeRewards; reward: ChallengeRewards['rewards'][number]; progress: NonNullable<ReturnType<typeof nextReward>>['progress'] } | null = null;
+    for (const c of this.activeMine()) {
+      const data = this.rewardsById()[c.id];
+      const n = data?.me ? nextReward(data) : null;
+      if (n && (!best || n.progress.ratio > best.progress.ratio)) best = { data, ...n };
+    }
+    return best;
+  });
   protected readonly unit = computed(() => this.auth.profile()?.weightUnit ?? 'kg');
   protected readonly activeMine = computed(() =>
     this.store.current().filter((c) => c.status === 'active' && c.myStatus === 'active'),
@@ -85,7 +109,10 @@ export class DashboardPage implements ViewWillEnter {
     // Cada vez que cambia la lista de retos activos, cargamos mi avance en cada uno (caché primero).
     effect(() => {
       const ids = this.activeMine().map((c) => c.id);
-      untracked(() => void this.loadProgress(ids));
+      untracked(() => {
+        void this.loadProgress(ids);
+        void this.loadRewards(ids);
+      });
     });
   }
 
@@ -102,6 +129,21 @@ export class DashboardPage implements ViewWillEnter {
         try {
           const fresh = await this.progressRepo.getMine(id);
           this.progressById.update((m) => ({ ...m, [id]: fresh }));
+        } catch {
+          // Sin conexión: nos quedamos con lo guardado.
+        }
+      }),
+    );
+  }
+
+  private async loadRewards(ids: string[]): Promise<void> {
+    await Promise.all(
+      ids.map(async (id) => {
+        const cached = this.rewardsById()[id] ? null : await this.rewardRepo.cached(id);
+        if (cached) this.rewardsById.update((m) => ({ ...m, [id]: cached }));
+        try {
+          const fresh = await this.rewardRepo.list(id);
+          this.rewardsById.update((m) => ({ ...m, [id]: fresh }));
         } catch {
           // Sin conexión: nos quedamos con lo guardado.
         }

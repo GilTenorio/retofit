@@ -24,5 +24,7 @@ describe('scoring.mapper', () => {
       .toMatchObject({ type: 'achievement_unlocked', code: 'halfway' });
     expect(mapCelebration({ id: '3', type: 'challenge_finished', payload: { challengeId: 'c', challengeName: 'R', rank: 2, participants: 5 } }))
       .toMatchObject({ type: 'challenge_finished', rank: 2, participants: 5 });
+    expect(mapCelebration({ id: '4', type: 'reward_earned', payload: { challengeId: 'c', challengeName: 'R', rewardName: 'Spa', rewardIcon: 'gift' } }))
+      .toMatchObject({ type: 'reward_earned', rewardName: 'Spa', icon: 'gift' });
   });
 });

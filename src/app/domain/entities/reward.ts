@@ -1,3 +1,4 @@
+import { ChallengeStatus } from './challenge';
 import { IsoDateTime, LocalDay, Uuid } from './common';
 
 export type RewardType =
@@ -20,37 +21,85 @@ export type RewardConditionType =
   | 'group_goal'
   | 'manual';
 
-export interface RewardRule<P = Record<string, unknown>> {
-  id: Uuid;
-  rewardId: Uuid;
-  conditionType: RewardConditionType;
-  params: P;
+/** Condiciones que el motor de recompensas evalúa hoy (las demás quedan para fases futuras). */
+export const SUPPORTED_REWARD_CONDITIONS = ['rank_position', 'goal_reached', 'progress_percent', 'points_total', 'manual'] as const;
+export type SupportedRewardCondition = (typeof SUPPORTED_REWARD_CONDITIONS)[number];
+
+export const REWARD_TYPES: RewardType[] = ['money', 'gift_card', 'product', 'experience', 'recognition', 'virtual_trophy', 'surprise', 'custom'];
+
+export interface RewardParams {
+  position?: number;
+  percent?: number;
+  points?: number;
 }
 
 export type RewardAssignmentStatus = 'locked' | 'available' | 'earned' | 'pending_delivery' | 'delivered';
 
-export interface Reward {
-  id: Uuid;
-  challengeId: Uuid;
-  name: string;
-  description: string;
-  iconOrImageUrl: string | null;
-  type: RewardType;
-  /** Solo informativo: la app no procesa pagos. */
-  monetaryValue: number | null;
-  quantity: number;
-  deliveryDate: LocalDay | null;
-  eligibleMemberIds: Uuid[] | null;
-  rules: RewardRule[];
-}
-
-export interface RewardAssignment {
-  id: Uuid;
-  rewardId: Uuid;
+export interface RewardWinner {
+  assignmentId: Uuid;
   memberId: Uuid;
+  displayName: string;
+  avatarUrl: string | null;
+  isMe: boolean;
   status: RewardAssignmentStatus;
   earnedAt: IsoDateTime | null;
   deliveredAt: IsoDateTime | null;
+  /** Asignada a mano por un admin. */
+  manual: boolean;
+  note: string | null;
+}
+
+export interface Reward {
+  id: Uuid;
+  name: string;
+  description: string;
+  icon: string;
+  type: RewardType;
+  /** Solo informativo: la app no procesa pagos. */
+  monetaryValue: number | null;
+  currency: string;
+  quantity: number;
+  deliveryDate: LocalDay | null;
+  conditionType: RewardConditionType;
+  params: RewardParams;
+  winners: RewardWinner[];
+}
+
+export interface MyRewardStanding {
+  memberId: Uuid;
+  progressPercent: number;
+  totalPoints: number;
+  /** Lugar actual en la clasificación (null si aún no hay datos). */
+  rank: number | null;
+  finalRank: number | null;
+  hasGoal: boolean;
+}
+
+/** Recompensas de un reto, como las devuelve list_challenge_rewards. */
+export interface ChallengeRewards {
+  challengeId: Uuid;
+  challengeName: string;
+  status: ChallengeStatus;
+  isAdmin: boolean;
+  me: MyRewardStanding | null;
+  rewards: Reward[];
+  /** Solo para admins: a quién se puede asignar a mano. */
+  members: { memberId: Uuid; displayName: string }[] | null;
+}
+
+export interface RewardInput {
+  challengeId: Uuid;
+  rewardId: Uuid | null;
+  name: string;
+  description: string;
+  type: RewardType;
+  icon: string;
+  monetaryValue: number | null;
+  currency: string;
+  quantity: number;
+  deliveryDate: LocalDay | null;
+  conditionType: SupportedRewardCondition;
+  params: RewardParams;
 }
 
 export type PointsReason = 'weight_log' | 'habit' | 'week_completed' | 'milestone' | 'goal_reached' | 'manual';

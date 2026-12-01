@@ -2,6 +2,25 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.5.0] - 2026-12-01
+
+### Agregado
+
+- Pantalla de premios: cada premio muestra cómo se gana, cuántos quedan, la fecha de entrega, los ganadores y
+  cuánto te falta (barra de avance). Los premios se ganan solos al cumplir la condición: lugar final, objetivo
+  cumplido, % de avance o puntos.
+- Editor de premios para el admin (nombre, tipo, icono, valor informativo, cantidad, fecha de entrega y condición),
+  asignación manual a un participante y estados de entrega (ganado, pendiente de entrega, entregado).
+- Avisos dentro de la app con campana y contador en vivo: premios ganados y entregados, inicio y fin del reto,
+  insignias, solicitudes y nuevos participantes. Al tocar un aviso se abre la pantalla que corresponde.
+- Celebración a pantalla completa al ganar un premio.
+- «Tu próximo premio» en Inicio y acceso a los premios desde el detalle del reto.
+- `save_reward`, `assign_reward_manually`, `set_reward_assignment_status`, `list_challenge_rewards` y 39 pruebas SQL nuevas.
+
+### Corregido
+
+- Borrar un reto que tenía premios ya no falla por la bitácora de auditoría.
+
 ## [0.4.0] - 2026-12-01
 
 ### Agregado

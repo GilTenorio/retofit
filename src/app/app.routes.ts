@@ -55,6 +55,14 @@ export const routes: Routes = [
         loadComponent: () => import('./features/progress/progress.page').then((m) => m.ProgressPage),
       },
       {
+        path: ':id/rewards/new',
+        loadComponent: () => import('./features/rewards/reward-editor.page').then((m) => m.RewardEditorPage),
+      },
+      {
+        path: ':id/rewards/:rewardId',
+        loadComponent: () => import('./features/rewards/reward-editor.page').then((m) => m.RewardEditorPage),
+      },
+      {
         path: ':id',
         loadComponent: () => import('./features/challenges/challenge-detail.page').then((m) => m.ChallengeDetailPage),
       },
@@ -72,6 +80,11 @@ export const routes: Routes = [
     path: 'log',
     canActivate: [authGuard],
     loadComponent: () => import('./features/progress/log-progress.page').then((m) => m.LogProgressPage),
+  },
+  {
+    path: 'notifications',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/notifications/notifications.page').then((m) => m.NotificationsPage),
   },
   {
     path: 'settings',

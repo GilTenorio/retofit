@@ -1,11 +1,12 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
+import { IonButtons,
   IonAvatar, IonBadge, IonButton, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonRefresher, IonRefresherContent,
   IonSelect, IonSelectOption, IonSkeletonText, IonTitle, IonToolbar, ViewDidLeave, ViewWillEnter,
 } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
+import { NotificationBellComponent } from '../notifications/notification-bell.component';
 import { Leaderboard, LeaderboardEntry } from '../../domain/entities';
 import { ScoringRepository } from '../../data/repositories/scoring.repository';
 import { AuthService } from '../../core/auth/auth.service';
@@ -21,12 +22,16 @@ import { displayWeight, signed } from '../progress/weight-format';
   selector: 'rf-leaderboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NotificationBellComponent, IonButtons,
     RouterLink, TranslatePipe, DecimalPipe, LocalDayPipe, EmptyStateComponent, IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem,
     IonLabel, IonAvatar, IonBadge, IonIcon, IonButton, IonSelect, IonSelectOption, IonRefresher, IonRefresherContent, IonSkeletonText,
   ],
   template: `
     <ion-header class="ion-no-border">
-      <ion-toolbar><ion-title>{{ 'leaderboard.title' | translate }}</ion-title></ion-toolbar>
+      <ion-toolbar>
+        <ion-title>{{ 'leaderboard.title' | translate }}</ion-title>
+        <ion-buttons slot="end"><rf-notification-bell /></ion-buttons>
+      </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
       <ion-refresher slot="fixed" (ionRefresh)="onRefresh($event)"><ion-refresher-content /></ion-refresher>

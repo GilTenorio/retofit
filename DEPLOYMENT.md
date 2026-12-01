@@ -36,6 +36,7 @@ En **SQL Editor**, abre y ejecuta, **en este orden**, el contenido de cada archi
 5. `20261201024603_advisor_fixes.sql`
 6. `20261201032222_progress_api.sql`
 7. `20261201035441_scoring_leaderboard.sql`
+8. `20261201042319_rewards_engine.sql`
 
 Verifica en **Table Editor** que aparezcan las 17 tablas con el candado de RLS activado.
 

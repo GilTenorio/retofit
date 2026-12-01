@@ -89,6 +89,10 @@ const POINT_KEYS: (keyof PointsConfig)[] = ['weightLog', 'weekCompleted', 'miles
                   <ion-icon slot="start" name="flag-outline" />{{ 'challengeDetail.myGoal' | translate }}
                 </ion-button>
               }
+              <ion-button expand="block" fill="clear" class="full" routerLink="/tabs/rewards" [queryParams]="{ challenge: id() }"
+                data-testid="challenge-rewards">
+                <ion-icon slot="start" name="gift-outline" />{{ 'challengeDetail.rewards' | translate }}
+              </ion-button>
             </div>
           }
 
@@ -222,6 +226,7 @@ const POINT_KEYS: (keyof PointsConfig)[] = ['weightLog', 'weekCompleted', 'miles
     .danger { margin: 24px 0 32px; }
     .my-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     .my-links ion-button { margin: 0; }
+    .my-links .full { grid-column: 1 / -1; }
     .center { display: grid; place-items: center; padding: 12px; }
   `,
 })

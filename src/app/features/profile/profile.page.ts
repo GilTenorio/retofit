@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import {
+import { IonButtons,
   AlertController, IonAvatar, IonButton, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList,
   IonNote, IonSpinner, IonTitle, IonToolbar, ToastController, ViewWillEnter,
 } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
+import { NotificationBellComponent } from '../notifications/notification-bell.component';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorToMessageKey } from '../../core/errors/error-message';
 import { I18nService } from '../../core/i18n/i18n.service';
@@ -17,12 +18,16 @@ import { ACHIEVEMENTS, BadgeGridComponent } from '../scoring/badge-grid.componen
   selector: 'rf-profile',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NotificationBellComponent, IonButtons,
     ReactiveFormsModule, RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel, IonInput,
     IonButton, IonIcon, IonAvatar, IonNote, IonSpinner, TranslatePipe, BadgeGridComponent,
   ],
   template: `
     <ion-header class="ion-no-border">
-      <ion-toolbar><ion-title>{{ 'profile.title' | translate }}</ion-title></ion-toolbar>
+      <ion-toolbar>
+        <ion-title>{{ 'profile.title' | translate }}</ion-title>
+        <ion-buttons slot="end"><rf-notification-bell /></ion-buttons>
+      </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
       <div class="page-container">

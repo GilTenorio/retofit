@@ -30,6 +30,17 @@ const DB_MESSAGES: [fragment: string, key: string][] = [
   ['peso objetivo debe ser menor', 'errors.progress.targetNotBelow'],
   ['ya no acepta cambios', 'errors.progress.challengeClosed'],
   ['weight_records_weight_kg_check', 'errors.progress.weightRange'],
+  ['la cantidad no puede ser menor', 'errors.reward.quantityBelow'],
+  ['ya no quedan recompensas', 'errors.reward.soldOut'],
+  ['ya tiene esta recompensa', 'errors.reward.alreadyHas'],
+  ['no está en este reto', 'errors.reward.notMember'],
+  ['posición inválida', 'errors.reward.params'],
+  ['porcentaje inválido', 'errors.reward.params'],
+  ['puntos inválidos', 'errors.reward.params'],
+  ['parámetros de la condición', 'errors.reward.params'],
+  ['condición no soportada', 'errors.reward.params'],
+  ['recompensa no encontrada', 'errors.reward.notFound'],
+  ['cantidad inválida', 'errors.reward.quantity'],
 ];
 
 export function errorToMessageKey(error: unknown): string {

@@ -4,3 +4,4 @@ export * from './challenge';
 export * from './progress';
 export * from './leaderboard';
 export * from './reward';
+export * from './notification';

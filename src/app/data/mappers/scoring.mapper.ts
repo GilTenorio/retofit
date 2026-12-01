@@ -94,5 +94,11 @@ export function mapCelebration(row: NotificationRow): Celebration | null {
       rank: Number(p['rank'] ?? 0), participants: Number(p['participants'] ?? 0),
     };
   }
+  if (row.type === 'reward_earned' && str('rewardName')) {
+    return {
+      id: row.id, type: 'reward_earned', challengeId: str('challengeId'), challengeName: str('challengeName'),
+      rewardName: str('rewardName'), icon: str('rewardIcon') || 'gift-outline',
+    };
+  }
   return null;
 }

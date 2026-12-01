@@ -3,3 +3,4 @@ export * from './dates';
 export * from './progress';
 export * from './goals';
 export * from './challenges';
+export * from './rewards';

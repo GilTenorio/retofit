@@ -6,7 +6,7 @@ import { ScoringRepository } from '../../data/repositories/scoring.repository';
 import { CelebrationComponent } from './celebration.component';
 
 /**
- * Muestra, una por una, las celebraciones pendientes (insignias nuevas, fin de un reto) y las marca como vistas.
+ * Muestra, una por una, las celebraciones pendientes (insignias, recompensas ganadas, fin de un reto) y las marca como vistas.
  * Se llama después de registrar peso y al entrar a Inicio.
  */
 @Injectable({ providedIn: 'root' })
@@ -35,6 +35,10 @@ export class CelebrationService {
         const { role } = await modal.onDidDismiss();
         if (role === 'leaderboard') {
           await this.router.navigate(['/tabs/leaderboard'], { queryParams: { challenge: celebration.challengeId } });
+          break;
+        }
+        if (role === 'rewards') {
+          await this.router.navigate(['/tabs/rewards'], { queryParams: { challenge: celebration.challengeId } });
           break;
         }
       }

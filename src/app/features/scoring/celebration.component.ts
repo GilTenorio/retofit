@@ -27,6 +27,10 @@ const COLORS = ['var(--ion-color-primary)', 'var(--rf-gold)', '#f472b6', '#60a5f
           <h1>{{ 'badges.items.' + c.code + '.name' | translate }}</h1>
           <p>{{ 'badges.items.' + c.code + '.desc' | translate }}</p>
           @if (c.challengeName) { <p class="muted">{{ 'badges.inChallenge' | translate: { name: c.challengeName } }}</p> }
+        } @else if (c.type === 'reward_earned') {
+          <p class="kicker">{{ 'celebration.rewardTitle' | translate }}</p>
+          <h1>{{ c.rewardName }}</h1>
+          <p>{{ 'celebration.rewardBody' | translate: { name: c.challengeName } }}</p>
         } @else {
           <p class="kicker">{{ 'celebration.finishedTitle' | translate: { name: c.challengeName } }}</p>
           <h1>{{ c.rank === 1 ? ('celebration.champion' | translate) : ('#' + c.rank) }}</h1>
@@ -34,7 +38,9 @@ const COLORS = ['var(--ion-color-primary)', 'var(--rf-gold)', '#f472b6', '#60a5f
         }
         <div class="actions">
           <ion-button expand="block" (click)="close('continue')" data-testid="celebration-continue">{{ 'celebration.continue' | translate }}</ion-button>
-          @if (c.challengeId) {
+          @if (c.challengeId && c.type === 'reward_earned') {
+            <ion-button expand="block" fill="clear" (click)="close('rewards')">{{ 'celebration.seeRewards' | translate }}</ion-button>
+          } @else if (c.challengeId) {
             <ion-button expand="block" fill="clear" (click)="close('leaderboard')">{{ 'celebration.seeLeaderboard' | translate }}</ion-button>
           }
         </div>
@@ -76,15 +82,17 @@ export class CelebrationComponent {
 
   protected readonly gold = computed(() => {
     const c = this.celebration();
+    if (c.type === 'reward_earned') return true;
     return c.type === 'challenge_finished' ? c.rank === 1 : c.code === 'challenge_champion' || c.code === 'goal_reached';
   });
   protected readonly icon = computed(() => {
     const c = this.celebration();
+    if (c.type === 'reward_earned') return c.icon;
     return c.type === 'achievement_unlocked' ? c.icon : c.rank === 1 ? 'trophy' : 'podium';
   });
-  protected readonly title = computed(() => (this.celebration().type === 'achievement_unlocked' ? 'badge' : 'finished'));
+  protected readonly title = computed(() => this.celebration().type);
 
-  protected close(role: 'continue' | 'leaderboard'): void {
+  protected close(role: 'continue' | 'leaderboard' | 'rewards'): void {
     void this.modalCtrl.dismiss(null, role);
   }
 }

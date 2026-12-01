@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { IonApp, IonButton, IonRouterOutlet } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PwaService } from './core/pwa/pwa.service';
+import { NotificationsService } from './features/notifications/notifications.service';
 
 @Component({
   selector: 'app-root',
@@ -45,4 +46,6 @@ import { PwaService } from './core/pwa/pwa.service';
 })
 export class App {
   protected readonly pwa = inject(PwaService);
+  /** Arranca el contador de avisos en vivo junto con la sesión. */
+  private readonly notifications = inject(NotificationsService);
 }
