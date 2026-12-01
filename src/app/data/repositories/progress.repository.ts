@@ -40,14 +40,19 @@ export class ProgressRepository {
     if (error) throw error;
   }
 
-  async addWeight(memberId: Uuid, weightKg: number, recordedAt: Date, note: string | null): Promise<void> {
+  /**
+   * clientId lo genera el teléfono: si un registro hecho sin conexión se reenvía, el servidor lo reconoce
+   * (weight_records_client_id_key) y no se duplica.
+   */
+  async addWeight(memberId: Uuid, weightKg: number, recordedAt: Date, note: string | null, clientId: Uuid = crypto.randomUUID()): Promise<void> {
     const { error } = await this.db.from('weight_records').insert({
       member_id: memberId,
       weight_kg: round2(weightKg),
       recorded_at: recordedAt.toISOString(),
       note: note?.trim() || null,
+      client_id: clientId,
     });
-    if (error) throw error;
+    if (error && !(error.code === '23505' && error.message.includes('client_id'))) throw error;
   }
 
   async updateWeight(id: Uuid, weightKg: number, note: string | null): Promise<void> {

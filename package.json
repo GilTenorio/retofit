@@ -1,6 +1,6 @@
 {
   "name": "retofit",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "scripts": {
     "env": "node scripts/generate-env.mjs",
     "prestart": "npm run env",
@@ -14,7 +14,8 @@
     "test:db": "bash supabase/local/reset.sh",
     "check:secrets": "node scripts/check-secrets.mjs",
     "icons": "python3 scripts/generate-icons.py",
-    "e2e": "playwright test -c e2e/playwright.config.ts"
+    "e2e": "playwright test -c e2e/playwright.config.ts",
+    "check:imports": "node scripts/check-ionic-imports.mjs"
   },
   "private": true,
   "packageManager": "npm@10.9.9",

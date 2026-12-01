@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { ModalController } from '@ionic/angular';
+import { ModalController } from '@ionic/angular/modal-controller';
 import { AuthService } from '../../core/auth/auth.service';
 import { ScoringRepository } from '../../data/repositories/scoring.repository';
 import { CelebrationComponent } from './celebration.component';

@@ -1,20 +1,36 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import {
-  AlertController, IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonList,
-  IonSelect, IonSelectOption, IonSpinner, IonTextarea, IonTitle, IonToolbar, ToastController, ViewWillEnter,
-} from '@ionic/angular';
+import { AlertController } from '@ionic/angular/alert-controller';
+import { IonBackButton } from '@ionic/angular/ion-back-button';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonInput } from '@ionic/angular/ion-input';
+import { IonItem } from '@ionic/angular/ion-item';
+import { IonList } from '@ionic/angular/ion-list';
+import { IonSelect } from '@ionic/angular/ion-select';
+import { IonSelectOption } from '@ionic/angular/ion-select-option';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
+import { IonTextarea } from '@ionic/angular/ion-textarea';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { ToastController } from '@ionic/angular/toast-controller';
+import type { ViewWillEnter } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MyProgress } from '../../domain/entities';
 import { isPlausibleWeightKg, latestRecord, toKg } from '../../domain/rules';
 import { ProgressRepository } from '../../data/repositories/progress.repository';
 import { AuthService } from '../../core/auth/auth.service';
 import { errorToMessageKey } from '../../core/errors/error-message';
+import { isNetworkError } from '../../core/storage/local-db.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
 import { ChallengesStore } from '../challenges/challenges.store';
 import { CelebrationService } from '../scoring/celebration.service';
 import { displayWeight, parseDecimal, toDateTimeLocal } from './weight-format';
+import { OfflineWeightsService } from './offline-weights.service';
 
 /** Diferencia contra el último registro (kg) a partir de la cual pedimos confirmar un posible error de captura. */
 const BIG_CHANGE_KG = 2;
@@ -103,6 +119,7 @@ export class LogProgressPage implements ViewWillEnter {
   private readonly router = inject(Router);
   private readonly alerts = inject(AlertController);
   private readonly toasts = inject(ToastController);
+  private readonly offline = inject(OfflineWeightsService);
   private readonly celebrations = inject(CelebrationService);
   protected readonly i18n = inject(I18nService);
 
@@ -189,9 +206,20 @@ export class LogProgressPage implements ViewWillEnter {
     if (last && Math.abs(kg - last.weightKg) >= BIG_CHANGE_KG && !(await this.confirmBigChange(kg - last.weightKg))) return;
 
     this.busy.set(true);
+    const clientId = crypto.randomUUID();
     try {
-      await this.repo.addWeight(p.memberId, kg, when, this.noteText());
-      const t = await this.toasts.create({ message: this.i18n.instant('log.saved'), duration: 2000, position: 'top', color: 'success' });
+      let savedKey = 'log.saved';
+      try {
+        if (!navigator.onLine) throw new Error('offline');
+        await this.repo.addWeight(p.memberId, kg, when, this.noteText(), clientId);
+      } catch (e) {
+        if (!isNetworkError(e)) throw e;
+        // Sin conexión: se guarda en el teléfono y se envía solo al volver la red.
+        await this.offline.queue({ clientId, challengeId: id, memberId: p.memberId, weightKg: kg,
+          recordedAt: when.toISOString(), note: this.noteText().trim() || null });
+        savedKey = 'log.savedOffline';
+      }
+      const t = await this.toasts.create({ message: this.i18n.instant(savedKey), duration: 2500, position: 'top', color: 'success' });
       await t.present();
       this.weightText.set('');
       await this.router.navigateByUrl(`/challenges/${id}/progress`, { replaceUrl: true });

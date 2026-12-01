@@ -17,6 +17,9 @@ Reglas para cualquier persona o agente de IA que modifique RetoFit.
 - Todo texto visible va en `src/app/core/i18n/translations.es-MX.ts` **y** `translations.en.ts`.
 - Accesibilidad: etiquetas en campos, `aria-hidden` en iconos decorativos, foco visible, contraste AA.
 - No agregues dependencias sin justificarlo en el PR.
+- Ionic se importa **por componente**: `import { IonButton } from '@ionic/angular/ion-button'`,
+  `import { AlertController } from '@ionic/angular/alert-controller'`. Solo los tipos (`import type { ViewWillEnter }`)
+  vienen de `@ionic/angular`. `npm run check:imports` falla si no; importar el paquete completo suma ~600 kB al inicio.
 
 ## Reglas de base de datos y seguridad
 

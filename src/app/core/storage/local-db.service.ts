@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { DBSchema, IDBPDatabase, openDB } from 'idb';
 
-/** Operación pendiente de sincronizar (se usa a partir de la fase 8). */
+/** Operación pendiente de sincronizar (fase 8). */
 export interface PendingOperation {
   id: string;
   kind: string;
@@ -67,6 +67,28 @@ export class LocalDbService {
       await (await this.db()).put('cache', { key, value, savedAt: new Date().toISOString() });
     } catch {
       // El almacenamiento local es opcional (modo privado, cuota llena): la app sigue funcionando.
+    }
+  }
+
+  /** Cola de operaciones hechas sin conexión (fase 8: registros de peso). */
+  async addPending(op: PendingOperation): Promise<void> {
+    await (await this.db()).put('pending', op);
+  }
+
+  async listPending(): Promise<PendingOperation[]> {
+    try {
+      const all = await (await this.db()).getAll('pending');
+      return all.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    } catch {
+      return [];
+    }
+  }
+
+  async removePending(id: string): Promise<void> {
+    try {
+      await (await this.db()).delete('pending', id);
+    } catch {
+      // Si no se pudo borrar, se reintenta y el servidor descarta el duplicado (client_id).
     }
   }
 

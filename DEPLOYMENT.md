@@ -39,6 +39,7 @@ En **SQL Editor**, abre y ejecuta, **en este orden**, el contenido de cada archi
 8. `20261201042319_rewards_engine.sql`
 9. `20261201045335_account_data.sql`
 10. `20261201055000_habits_activity.sql`
+11. `20261201060000_photos_offline_group.sql`
 
 Verifica en **Table Editor** que aparezcan las 17 tablas con el candado de RLS activado.
 

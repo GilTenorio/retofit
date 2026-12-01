@@ -41,6 +41,7 @@ export interface ChallengeRewardsJson {
     }[];
   }[];
   members: { memberId: string; displayName: string }[] | null;
+  groupProgress?: Num;
 }
 
 function mapParams(p: Record<string, Num> | null | undefined): RewardParams {
@@ -82,6 +83,7 @@ export function mapChallengeRewards(json: ChallengeRewardsJson): ChallengeReward
           habitsDone: num(json.me.habitsDone ?? 0),
           bestStreak: num(json.me.bestStreak ?? 0),
           currentStreak: num(json.me.currentStreak ?? 0),
+          groupProgress: num(json.groupProgress ?? 0),
         }
       : null,
     rewards,

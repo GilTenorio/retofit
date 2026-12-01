@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonBadge, IonIcon, IonProgressBar } from '@ionic/angular';
+import { IonBadge } from '@ionic/angular/ion-badge';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonProgressBar } from '@ionic/angular/ion-progress-bar';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ChallengeSummary } from '../../domain/entities';
 import { challengeTimeline, toLocalDay } from '../../domain/rules';

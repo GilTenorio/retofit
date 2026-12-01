@@ -23,7 +23,7 @@ export type RewardConditionType =
 
 /** Condiciones que el motor de recompensas evalúa hoy (las demás quedan para fases futuras). */
 export const SUPPORTED_REWARD_CONDITIONS = [
-  'rank_position', 'goal_reached', 'progress_percent', 'points_total', 'habits_count', 'streak', 'manual',
+  'rank_position', 'goal_reached', 'progress_percent', 'points_total', 'habits_count', 'streak', 'group_goal', 'manual',
 ] as const;
 export type SupportedRewardCondition = (typeof SUPPORTED_REWARD_CONDITIONS)[number];
 
@@ -82,6 +82,8 @@ export interface MyRewardStanding {
   habitsDone: number;
   bestStreak: number;
   currentStreak: number;
+  /** Promedio de avance del grupo (0–100), para la meta grupal. */
+  groupProgress: number;
 }
 
 /** Recompensas de un reto, como las devuelve list_challenge_rewards. */

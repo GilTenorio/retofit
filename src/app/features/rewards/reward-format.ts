@@ -5,7 +5,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
 
 /** "Quedar en el lugar 1", "Juntar 500 puntos", … */
 export function conditionText(reward: Reward, t: Translate): string {
-  const known = ['rank_position', 'goal_reached', 'progress_percent', 'points_total', 'habits_count', 'streak', 'manual'];
+  const known = ['rank_position', 'goal_reached', 'progress_percent', 'points_total', 'habits_count', 'streak', 'group_goal', 'manual'];
   if (!known.includes(reward.conditionType)) return t('rewards.conditions.unsupported');
   return t(`rewards.conditions.${reward.conditionType}`, { ...reward.params });
 }
@@ -23,7 +23,7 @@ export function valueText(reward: Pick<Reward, 'monetaryValue' | 'currency'>, lo
 /** "Te faltan 120 puntos", "Ya cumples la condición", … */
 export function remainingText(progress: RewardProgress, me: MyRewardStanding, locale: string, t: Translate): string {
   const fmt = (v: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(v);
-  if ((progress.kind === 'goal' || progress.kind === 'percent') && !me.hasGoal) return t('rewards.remaining.noGoal');
+  if ((progress.kind === 'goal' || progress.kind === 'percent' || progress.kind === 'group') && !me.hasGoal) return t('rewards.remaining.noGoal');
   if (progress.kind === 'rank') {
     if (!progress.current) return t('rewards.remaining.rankNone');
     if (progress.current === progress.target) return t('rewards.remaining.rankAt', { target: progress.target });

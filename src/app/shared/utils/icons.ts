@@ -81,6 +81,9 @@ import {
   pauseOutline,
   playOutline,
   bodyOutline,
+  cameraOutline,
+  imagesOutline,
+  mailOutline,
 } from 'ionicons/icons';
 
 /** Registra solo los iconos usados (Ionicons) para no cargar todo el set. */
@@ -167,5 +170,8 @@ export function registerAppIcons(): void {
     pauseOutline,
     playOutline,
     bodyOutline,
+    cameraOutline,
+    imagesOutline,
+    mailOutline,
   });
 }

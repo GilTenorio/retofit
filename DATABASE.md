@@ -20,6 +20,7 @@ En `supabase/migrations/`, aplicadas en orden por nombre:
 | `20261201042319_rewards_engine.sql` | Fase 5: premios que se ganan solos, `save_reward`, asignación manual, estados de entrega, `list_challenge_rewards` y avisos nuevos |
 | `20261201045335_account_data.sql` | Fase 6: `export_my_data()`, `prepare_account_deletion()` y auditoría que tolera el borrado en cascada de una cuenta |
 | `20261201055000_habits_activity.sql` | Fase 7: tabla `daily_activity`, API de hábitos, puntos por hábito, rachas y premios `habits_count` y `streak` |
+| `20261201060000_photos_offline_group.sql` | Fase 8: tabla `progress_photos`, `weight_records.client_id`, meta grupal (`group_goal`) e invitaciones por correo |
 
 Nunca edites una migración ya aplicada en producción: crea una nueva con `npx supabase migration new <nombre>`.
 Antes de subir cambios corre `npx supabase db advisors` (con el stack local levantado) y corrige lo que reporte.
@@ -117,6 +118,21 @@ Avisos nuevos en `notifications`: `reward_earned` (al ganador), `reward_member_e
 `reward_status` (pendiente o entregado) y `challenge_started` (al iniciar el reto). La app los muestra en la pantalla
 de avisos con un contador en vivo (Realtime sobre `notifications`, filtrado por usuario) y `reward_earned` además
 como celebración.
+
+## Fotos, registro sin conexión, meta grupal e invitaciones (fase 8)
+
+- **Fotos de progreso** (`progress_photos`): la imagen va en el bucket privado `progress-photos/<user_id>/<id>.jpg`
+  y la fila guarda la ruta, el día y una nota. RLS: solo el dueño la ve, aunque comparta su peso con el admin.
+  Un trigger valida que la ruta sea del dueño y limita a 200 fotos por reto. La app las muestra con URL firmadas de 1 hora.
+- **Registro sin conexión**: `weight_records.client_id` (único) lo genera el teléfono. Si un registro hecho sin red
+  se reenvía, el servidor responde «duplicado» y la app lo da por guardado. Las validaciones de siempre aplican al enviar.
+- **Meta grupal**: premio `group_goal` con `percent` (1–100). Se cumple cuando el promedio de avance de los
+  participantes con objetivo (`challenge_group_progress`) llega a ese porcentaje, y lo gana cada quien con objetivo
+  (respeta la cantidad). Al registrar peso, si el reto tiene meta grupal, se revisan los premios de todo el grupo.
+  `list_challenge_rewards` devuelve `groupProgress`.
+- **Invitaciones por correo** (`challenge_invitations.kind = 'email'`): `create_email_invitation(challenge, email)`
+  (admin) crea o renueva un código de un solo uso que vence en 14 días; quien entra con él no necesita aprobación.
+  `revoke_invitation(id)` la desactiva. `preview_challenge_by_code` y `join_challenge` aceptan ambos tipos.
 
 ## Hábitos, agua y actividad (fase 7)
 
@@ -228,9 +244,11 @@ El superadministrador **no** tiene una excepción: no ve datos de salud por serl
 | --- | --- | --- | --- |
 | `avatars` | Sí | `<user_id>/archivo` | El dueño |
 | `challenge-covers` | Sí | `<challenge_id>/archivo` | Admin del reto |
-| `progress-photos` | **No** | `<user_id>/archivo` | Solo el dueño (también es el único que lee) |
+| `progress-photos` | **No** | `<user_id>/<id>.jpg` (con fila en `progress_photos`) | Solo el dueño (también es el único que lee) |
 
 ## Pruebas
+
+`supabase/tests/08_photos_group_invites.test.sql` agrega 20 aserciones (invitaciones por correo: normalización, un solo uso, sin aprobación, revocación; meta grupal; `client_id` sin duplicados; fotos privadas aun con el peso compartido; exportación).
 
 `supabase/tests/07_habits.test.sql` agrega 34 aserciones de hábitos (permisos, ventana de días, puntos solo por hábitos del reto, rachas, premios por hábitos y racha que no se pierden, hábitos pausados, privacidad de agua y actividad, exportación).
 

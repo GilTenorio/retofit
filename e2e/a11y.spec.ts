@@ -16,6 +16,7 @@ const PAGES: [string, string][] = [
   [`#/log?challenge=${DEMO_CHALLENGE}`, '[data-testid=log-weight]'],
   [`#/challenges/${DEMO_CHALLENGE}/habits`, '[data-testid=habit-stats]'],
   [`#/challenges/${DEMO_CHALLENGE}/measurements`, '[data-testid=measure-save]'],
+  [`#/challenges/${DEMO_CHALLENGE}/photos`, '[data-testid=photo-add]'],
 ];
 
 test('pantallas principales sin fallas graves de accesibilidad', async ({ page, browserName }) => {

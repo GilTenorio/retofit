@@ -1,14 +1,33 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import {
-  ActionSheetController, AlertController, IonAvatar, IonBackButton, IonBadge, IonButton, IonButtons, IonContent, IonHeader,
-  IonIcon, IonItem, IonLabel, IonList, IonListHeader, IonNote, IonProgressBar, IonRefresher, IonRefresherContent,
-  IonSkeletonText, IonSpinner, IonTitle, IonToolbar, ToastController, ViewWillEnter,
-} from '@ionic/angular';
+import { ActionSheetController } from '@ionic/angular/action-sheet-controller';
+import { AlertController } from '@ionic/angular/alert-controller';
+import { IonAvatar } from '@ionic/angular/ion-avatar';
+import { IonBackButton } from '@ionic/angular/ion-back-button';
+import { IonBadge } from '@ionic/angular/ion-badge';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonItem } from '@ionic/angular/ion-item';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonList } from '@ionic/angular/ion-list';
+import { IonListHeader } from '@ionic/angular/ion-list-header';
+import { IonNote } from '@ionic/angular/ion-note';
+import { IonProgressBar } from '@ionic/angular/ion-progress-bar';
+import { IonRefresher } from '@ionic/angular/ion-refresher';
+import { IonRefresherContent } from '@ionic/angular/ion-refresher-content';
+import { IonSkeletonText } from '@ionic/angular/ion-skeleton-text';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { ToastController } from '@ionic/angular/toast-controller';
+import type { ViewWillEnter } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ChallengeMemberView, ChallengeSummary, PointsConfig } from '../../domain/entities';
 import { challengeTimeline, toLocalDay } from '../../domain/rules';
-import { ChallengeDetail, ChallengeRepository } from '../../data/repositories/challenge.repository';
+import { ChallengeDetail, ChallengeRepository, EmailInvitation } from '../../data/repositories/challenge.repository';
 import { ProgressRepository } from '../../data/repositories/progress.repository';
 import { appRootUrl } from '../../core/config/app-config';
 import { errorToMessageKey } from '../../core/errors/error-message';
@@ -112,6 +131,28 @@ const POINT_KEYS: (keyof PointsConfig)[] = ['weightLog', 'weekCompleted', 'miles
                 <ion-button fill="outline" (click)="copy(inviteLink())"><ion-icon aria-hidden="true" slot="start" name="link-outline" />{{ 'challengeDetail.copyLink' | translate }}</ion-button>
               </div>
               <ion-button fill="clear" size="small" (click)="regenerate()"><ion-icon aria-hidden="true" slot="start" name="refresh-outline" />{{ 'challengeDetail.regenerate' | translate }}</ion-button>
+              <div class="email-invites">
+                <ion-button expand="block" fill="outline" (click)="inviteByEmail()" data-testid="invite-email">
+                  <ion-icon aria-hidden="true" slot="start" name="mail-outline" />{{ 'invites.byEmail' | translate }}
+                </ion-button>
+                <p class="muted small">{{ 'invites.help' | translate }}</p>
+                @for (inv of emailInvites(); track inv.id) {
+                  <div class="invite-row" data-testid="email-invite">
+                    <div class="who">
+                      <strong>{{ inv.email }}</strong>
+                      <span class="status" [class]="inv.status">{{ 'invites.status.' + inv.status | translate }}</span>
+                    </div>
+                    @if (inv.status === 'pending') {
+                      <ion-button fill="clear" size="small" (click)="copy(joinLink(inv.code))" [attr.aria-label]="'invites.copyFor' | translate: { email: inv.email }">
+                        <ion-icon slot="icon-only" name="link-outline" aria-hidden="true" />
+                      </ion-button>
+                      <ion-button fill="clear" size="small" color="danger" (click)="revokeInvite(inv)" [attr.aria-label]="'invites.revokeFor' | translate: { email: inv.email }">
+                        <ion-icon slot="icon-only" name="close" aria-hidden="true" />
+                      </ion-button>
+                    }
+                  </div>
+                }
+              </div>
             </section>
           }
 
@@ -220,6 +261,13 @@ const POINT_KEYS: (keyof PointsConfig)[] = ['weightLog', 'weekCompleted', 'miles
     .code span { opacity: 0.5; }
     .code ion-icon { font-size: 1.1rem; }
     .invite-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .email-invites { margin-top: 12px; border-top: 1px solid var(--ion-color-step-150, #e5e7eb); padding-top: 12px; }
+    .email-invites .small { font-size: 0.8rem; margin: 6px 0 8px; }
+    .invite-row { display: flex; align-items: center; gap: 4px; padding: 4px 0; }
+    .invite-row .who { flex: 1; display: flex; flex-direction: column; min-width: 0; text-align: left; }
+    .invite-row .who strong { font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .status { font-size: 0.78rem; color: var(--ion-color-medium-shade); }
+    .status.accepted { color: var(--ion-color-primary); font-weight: 600; }
     .text { white-space: pre-line; line-height: 1.5; margin: 0; }
     ion-list[inset] { margin: 0 0 14px; }
     .avatar { width: 36px; height: 36px; background: rgba(var(--ion-color-primary-rgb), 0.15); display: grid; place-items: center; }
@@ -250,6 +298,7 @@ export class ChallengeDetailPage implements ViewWillEnter {
   protected readonly members = signal<ChallengeMemberView[]>([]);
   protected readonly summary = signal<ChallengeSummary | null>(null);
   protected readonly inviteCode = signal<string | null>(null);
+  protected readonly emailInvites = signal<EmailInvitation[]>([]);
   protected readonly loading = signal(false);
   protected readonly busy = signal(false);
   protected readonly errorKey = signal<string | null>(null);
@@ -301,6 +350,7 @@ export class ChallengeDetailPage implements ViewWillEnter {
         ]);
         this.members.set(members);
         this.inviteCode.set(code);
+        if (isAdmin) void this.loadEmailInvites();
       } else {
         this.members.set([]);
         this.inviteCode.set(null);
@@ -393,6 +443,57 @@ export class ChallengeDetailPage implements ViewWillEnter {
       }
     } else {
       await this.copy(`${data.text}\n${data.url}`);
+    }
+  }
+
+  protected joinLink(code: string): string {
+    return `${appRootUrl()}#/join/${code}`;
+  }
+
+  private async loadEmailInvites(): Promise<void> {
+    try {
+      this.emailInvites.set(await this.repo.listEmailInvitations(this.id()));
+    } catch {
+      this.emailInvites.set([]);
+    }
+  }
+
+  /** Crea la invitación y abre la app de correo con el mensaje listo; la persona lo envía desde su cuenta. */
+  protected async inviteByEmail(): Promise<void> {
+    const c = this.challenge();
+    if (!c) return;
+    const t = (k: string, p?: Record<string, unknown>) => this.i18n.instant(k, p);
+    const alert = await this.alerts.create({
+      header: t('invites.byEmail'),
+      message: t('invites.alertHelp'),
+      inputs: [{ name: 'email', type: 'email', placeholder: t('invites.emailPlaceholder'), attributes: { 'aria-label': t('invites.email'), autocomplete: 'email' } }],
+      buttons: [{ text: t('common.cancel'), role: 'cancel' }, { text: t('invites.create'), role: 'confirm' }],
+    });
+    await alert.present();
+    const { role, data } = await alert.onDidDismiss<{ values: { email?: string } }>();
+    const email = (data?.values.email ?? '').trim();
+    if (role !== 'confirm' || !email) return;
+    try {
+      const code = await this.repo.createEmailInvitation(this.id(), email);
+      await this.loadEmailInvites();
+      const subject = t('invites.mailSubject', { name: c.name });
+      const body = t('invites.mailBody', { name: c.name, link: this.joinLink(code), code });
+      const a = document.createElement('a');
+      a.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      a.click();
+      await this.toast('invites.created');
+    } catch (e) {
+      await this.toast(errorToMessageKey(e), 'danger');
+    }
+  }
+
+  protected async revokeInvite(inv: EmailInvitation): Promise<void> {
+    if (!(await this.confirm(this.i18n.instant('invites.revokeConfirm', { email: inv.email }), this.i18n.instant('invites.revoke')))) return;
+    try {
+      await this.repo.revokeInvitation(inv.id);
+      await this.loadEmailInvites();
+    } catch (e) {
+      await this.toast(errorToMessageKey(e), 'danger');
     }
   }
 

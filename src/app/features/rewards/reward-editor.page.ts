@@ -1,9 +1,21 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import {
-  AlertController, IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonSelect, IonSelectOption,
-  IonSpinner, IonTextarea, IonTitle, IonToolbar, ToastController, ViewWillEnter,
-} from '@ionic/angular';
+import { AlertController } from '@ionic/angular/alert-controller';
+import { IonBackButton } from '@ionic/angular/ion-back-button';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonInput } from '@ionic/angular/ion-input';
+import { IonSelect } from '@ionic/angular/ion-select';
+import { IonSelectOption } from '@ionic/angular/ion-select-option';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
+import { IonTextarea } from '@ionic/angular/ion-textarea';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { ToastController } from '@ionic/angular/toast-controller';
+import type { ViewWillEnter } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
   ChallengeRewards, REWARD_TYPES, RewardParams, RewardType, SUPPORTED_REWARD_CONDITIONS, SupportedRewardCondition,
@@ -20,7 +32,7 @@ export const REWARD_ICONS = [
 ];
 const CURRENCIES = ['MXN', 'USD', 'EUR', 'COP', 'ARS', 'CLP', 'PEN', 'GTQ'];
 const PARAM_OF: Partial<Record<SupportedRewardCondition, keyof RewardParams>> = {
-  rank_position: 'position', progress_percent: 'percent', points_total: 'points', habits_count: 'count', streak: 'days',
+  rank_position: 'position', progress_percent: 'percent', points_total: 'points', habits_count: 'count', streak: 'days', group_goal: 'percent',
 };
 const PARAM_MAX: Record<keyof RewardParams, number> = { position: 100, percent: 100, points: 100000, count: 10000, days: 365 };
 

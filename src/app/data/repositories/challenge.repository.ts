@@ -12,6 +12,15 @@ import {
 
 export type ChallengeDetail = Challenge & { allowWeightSharing: boolean };
 
+export interface EmailInvitation {
+  id: Uuid;
+  email: string;
+  code: string;
+  status: 'pending' | 'accepted' | 'revoked' | 'expired';
+  expiresAt: string | null;
+  acceptedAt: string | null;
+}
+
 const CHALLENGE_COLUMNS =
   'id, owner_id, name, description, cover_url, start_date, end_date, timezone, max_participants, requires_approval, ' +
   'log_frequency, weigh_in_weekday, ranking_criterion, modes, rules, points_config, allow_weight_sharing, status, created_at';
@@ -96,6 +105,34 @@ export class ChallengeRepository {
     const { data, error } = await this.db.rpc('regenerate_invite_code', { p_challenge_id: challengeId });
     if (error) throw error;
     return data as string;
+  }
+
+  /** Invitación por correo: código de un solo uso, válido 14 días, que entra sin aprobación. */
+  async createEmailInvitation(challengeId: Uuid, email: string): Promise<string> {
+    const { data, error } = await this.db.rpc('create_email_invitation', { p_challenge_id: challengeId, p_email: email });
+    if (error) throw error;
+    return data as string;
+  }
+
+  async listEmailInvitations(challengeId: Uuid): Promise<EmailInvitation[]> {
+    const { data, error } = await this.db
+      .from('challenge_invitations')
+      .select('id, email, code, is_active, expires_at, accepted_at')
+      .eq('challenge_id', challengeId)
+      .eq('kind', 'email')
+      .order('created_at', { ascending: false })
+      .limit(50);
+    if (error) throw error;
+    return (data as { id: string; email: string; code: string; is_active: boolean; expires_at: string | null; accepted_at: string | null }[])
+      .map((r) => ({
+        id: r.id, email: r.email, code: r.code, expiresAt: r.expires_at, acceptedAt: r.accepted_at,
+        status: r.accepted_at ? 'accepted' : !r.is_active ? 'revoked' : r.expires_at && Date.parse(r.expires_at) < Date.now() ? 'expired' : 'pending',
+      }));
+  }
+
+  async revokeInvitation(id: Uuid): Promise<void> {
+    const { error } = await this.db.rpc('revoke_invitation', { p_invitation_id: id });
+    if (error) throw error;
   }
 
   async listMembers(challengeId: Uuid): Promise<ChallengeMemberView[]> {

@@ -1,8 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { IonApp, IonButton, IonRouterOutlet } from '@ionic/angular';
+import { IonApp } from '@ionic/angular/ion-app';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonRouterOutlet } from '@ionic/angular/ion-router-outlet';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PwaService } from './core/pwa/pwa.service';
 import { NotificationsService } from './features/notifications/notifications.service';
+import { OfflineWeightsService } from './features/progress/offline-weights.service';
 
 @Component({
   selector: 'app-root',
@@ -48,4 +51,6 @@ export class App {
   protected readonly pwa = inject(PwaService);
   /** Arranca el contador de avisos en vivo junto con la sesión. */
   private readonly notifications = inject(NotificationsService);
+  /** Envía los registros de peso hechos sin conexión en cuanto vuelve la red. */
+  private readonly offlineWeights = inject(OfflineWeightsService);
 }

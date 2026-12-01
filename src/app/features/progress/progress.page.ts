@@ -1,10 +1,30 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  ActionSheetController, AlertController, IonBackButton, IonButton, IonButtons, IonContent, IonFab, IonFabButton, IonHeader,
-  IonIcon, IonItem, IonLabel, IonList, IonListHeader, IonNote, IonRefresher, IonRefresherContent, IonSegment, IonSegmentButton,
-  IonSkeletonText, IonTitle, IonToggle, IonToolbar, ToastController, ViewWillEnter,
-} from '@ionic/angular';
+import { ActionSheetController } from '@ionic/angular/action-sheet-controller';
+import { AlertController } from '@ionic/angular/alert-controller';
+import { IonBackButton } from '@ionic/angular/ion-back-button';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonFab } from '@ionic/angular/ion-fab';
+import { IonFabButton } from '@ionic/angular/ion-fab-button';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonItem } from '@ionic/angular/ion-item';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonList } from '@ionic/angular/ion-list';
+import { IonListHeader } from '@ionic/angular/ion-list-header';
+import { IonNote } from '@ionic/angular/ion-note';
+import { IonRefresher } from '@ionic/angular/ion-refresher';
+import { IonRefresherContent } from '@ionic/angular/ion-refresher-content';
+import { IonSegment } from '@ionic/angular/ion-segment';
+import { IonSegmentButton } from '@ionic/angular/ion-segment-button';
+import { IonSkeletonText } from '@ionic/angular/ion-skeleton-text';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonToggle } from '@ionic/angular/ion-toggle';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { ToastController } from '@ionic/angular/toast-controller';
+import type { ViewWillEnter } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ChallengeSummary, MyProgress, PointsTransaction, UserAchievement, WeightRecordView } from '../../domain/entities';
 import { ScoringRepository } from '../../data/repositories/scoring.repository';
@@ -20,6 +40,7 @@ import { ProgressRingComponent } from '../../shared/components/progress-ring.com
 import { LocalDayPipe } from '../../shared/pipes/local-day.pipe';
 import { ChallengesStore } from '../challenges/challenges.store';
 import { WeightChartComponent, WeightPoint } from './weight-chart.component';
+import { OfflineWeightsService } from './offline-weights.service';
 import { ChartRange, displayWeight, filterByRange, parseDecimal, signed } from './weight-format';
 
 const RANGES: ChartRange[] = ['d7', 'd30', 'd90', 'all'];
@@ -118,6 +139,31 @@ const RANGES: ChartRange[] = ['d7', 'd30', 'd90', 'all'];
             }
           </section>
 
+          <div class="quick-links">
+            <ion-button fill="outline" size="small" [routerLink]="['/challenges', id(), 'habits']" data-testid="progress-habits">
+              <ion-icon slot="start" name="checkmark-circle-outline" aria-hidden="true" />{{ 'habits.title' | translate }}
+            </ion-button>
+            <ion-button fill="outline" size="small" [routerLink]="['/challenges', id(), 'measurements']">
+              <ion-icon slot="start" name="body-outline" aria-hidden="true" />{{ 'measurements.short' | translate }}
+            </ion-button>
+            <ion-button fill="outline" size="small" [routerLink]="['/challenges', id(), 'photos']" data-testid="progress-photos">
+              <ion-icon slot="start" name="images-outline" aria-hidden="true" />{{ 'photos.title' | translate }}
+            </ion-button>
+          </div>
+
+          @if (pendingHere().length) {
+            <ion-list inset="true" data-testid="pending-weights">
+              <ion-list-header><ion-label>{{ 'progress.pendingTitle' | translate }}</ion-label></ion-list-header>
+              @for (pw of pendingHere(); track pw.clientId) {
+                <ion-item>
+                  <ion-icon slot="start" name="cloud-offline-outline" aria-hidden="true" />
+                  <ion-label><h3>{{ w(pw.weightKg) }} {{ unit() }}</h3><p>{{ when(pw.recordedAt) }}</p></ion-label>
+                </ion-item>
+              }
+              <ion-item lines="none"><ion-label class="muted wrap">{{ 'progress.pendingHelp' | translate }}</ion-label></ion-item>
+            </ion-list>
+          }
+
           <ion-list inset="true">
             <ion-list-header><ion-label>{{ 'progress.history' | translate }}</ion-label></ion-list-header>
             @for (r of history(); track r.id) {
@@ -188,6 +234,9 @@ const RANGES: ChartRange[] = ['d7', 'd30', 'd90', 'all'];
   styles: `
     .challenge-name { margin: 0 0 10px; font-weight: 700; }
     .challenge-name a { color: inherit; text-decoration: none; }
+    .quick-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+    .quick-links ion-button { margin: 0; }
+    .wrap { white-space: normal; }
     .notice { display: flex; gap: 8px; align-items: center; padding: 12px; border-radius: 12px; margin: 0 0 14px;
       background: rgba(var(--ion-color-warning-rgb), 0.15); }
     .notice.info { background: rgba(var(--ion-color-primary-rgb), 0.1); }
@@ -228,6 +277,8 @@ export class ProgressPage implements ViewWillEnter {
   private readonly sheets = inject(ActionSheetController);
   private readonly toasts = inject(ToastController);
   protected readonly i18n = inject(I18nService);
+  private readonly offline = inject(OfflineWeightsService);
+  protected readonly pendingHere = computed(() => this.offline.pending().filter((p) => p.challengeId === this.id()));
 
   protected readonly ranges = RANGES;
   protected readonly range = signal<ChartRange>('d30');
@@ -276,6 +327,13 @@ export class ProgressPage implements ViewWillEnter {
 
   ionViewWillEnter(): void {
     void this.load();
+  }
+
+  constructor() {
+    // Al enviarse registros hechos sin conexión, recargar para verlos con sus puntos.
+    effect(() => {
+      if (this.offline.synced() > 0) untracked(() => void this.load());
+    });
   }
 
   private async load(): Promise<void> {

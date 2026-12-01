@@ -51,6 +51,10 @@ const DB_MESSAGES: [fragment: string, key: string][] = [
   ['solo puedes registrar hoy o los 2 días anteriores', 'errors.habits.dayWindow'],
   ['valor fuera de rango', 'errors.habits.range'],
   ['body_measurements_', 'errors.habits.range'],
+  ['la foto no es tuya', 'errors.forbidden'],
+  ['máximo de 200 fotos', 'errors.photos.tooMany'],
+  ['el correo no es válido', 'errors.invites.email'],
+  ['máximo 100 invitaciones', 'errors.invites.tooMany'],
 ];
 
 export function errorToMessageKey(error: unknown): string {

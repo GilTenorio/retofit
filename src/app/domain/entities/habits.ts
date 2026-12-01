@@ -70,3 +70,13 @@ export interface BodyMeasurement {
 export const MEASUREMENT_FIELDS = ['waistCm', 'hipCm', 'chestCm', 'armCm', 'thighCm'] as const;
 export type MeasurementField = (typeof MEASUREMENT_FIELDS)[number];
 export type BodyMeasurementInput = Partial<Record<MeasurementField, number | null>> & { note?: string | null };
+
+/** Foto de progreso privada (solo la ve su dueño). url es temporal (firmada). */
+export interface ProgressPhoto {
+  id: Uuid;
+  storagePath: string;
+  takenAt: IsoDateTime;
+  localDay: LocalDay;
+  note: string | null;
+  url: string | null;
+}

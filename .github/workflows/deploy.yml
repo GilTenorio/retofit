@@ -32,6 +32,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Imports de Ionic por componente
+        run: npm run check:imports
       - name: Pruebas unitarias
         run: npm test
       - name: Pruebas de migraciones y RLS

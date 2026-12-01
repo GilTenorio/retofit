@@ -2,6 +2,27 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.8.0] - 2026-12-01
+
+### Agregado
+
+- **Fotos de progreso privadas:** sube fotos desde Mi progreso, compara la primera con la más reciente y bórralas
+  cuando quieras. Nadie más las ve, ni el admin del reto.
+- **Registrar peso sin conexión:** si no hay red, el registro se guarda en el teléfono, se muestra como
+  «pendiente de enviar» y se envía solo al volver la conexión, sin duplicarse.
+- **Meta grupal:** premio que gana todo el grupo cuando el promedio de avance llega a un porcentaje.
+- **Invitaciones por correo:** el admin escribe un correo y se abre su app de correo con el mensaje y un enlace de
+  un solo uso (vence en 14 días, entra sin aprobación). Puede ver si se aceptó y revocarla.
+- Accesos rápidos a Mis hábitos, Medidas y Fotos desde Mi progreso.
+- `progress_photos`, `weight_records.client_id`, `create_email_invitation`, `revoke_invitation`, `challenge_group_progress`
+  y 20 pruebas SQL nuevas; pruebas E2E de fotos, registro sin conexión e invitaciones.
+
+### Cambiado
+
+- La app inicial pesa 1.0 MB en vez de 1.6 MB (242 kB comprimido en vez de ~280 kB): Ionic se importa por componente.
+  `npm run check:imports` lo vigila en CI.
+- La descarga de datos incluye la lista de fotos (formato versión 3).
+
 ## [0.7.0] - 2026-12-01
 
 ### Agregado
