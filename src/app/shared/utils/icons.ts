@@ -36,6 +36,19 @@ import {
   desktopOutline,
   add,
   gift,
+  closeOutline,
+  close,
+  copyOutline,
+  createOutline,
+  ellipsisVertical,
+  enterOutline,
+  exitOutline,
+  globeOutline,
+  imageOutline,
+  linkOutline,
+  lockClosedOutline,
+  shareSocialOutline,
+  timeOutline,
 } from 'ionicons/icons';
 
 /** Registra solo los iconos usados (Ionicons) para no cargar todo el set. */
@@ -77,5 +90,18 @@ export function registerAppIcons(): void {
     trendingDownOutline,
     trophy,
     trophyOutline,
+    closeOutline,
+    close,
+    copyOutline,
+    createOutline,
+    ellipsisVertical,
+    enterOutline,
+    exitOutline,
+    globeOutline,
+    imageOutline,
+    linkOutline,
+    lockClosedOutline,
+    shareSocialOutline,
+    timeOutline,
   });
 }

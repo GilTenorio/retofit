@@ -32,6 +32,8 @@ En **SQL Editor**, abre y ejecuta, **en este orden**, el contenido de cada archi
 1. `20261201000100_schema.sql`
 2. `20261201000200_functions.sql`
 3. `20261201000300_security.sql`
+4. `20261201000400_challenges_api.sql`
+5. `20261201024603_advisor_fixes.sql`
 
 Verifica en **Table Editor** que aparezcan las 17 tablas con el candado de RLS activado.
 

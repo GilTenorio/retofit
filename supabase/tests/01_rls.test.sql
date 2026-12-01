@@ -3,36 +3,7 @@
 \set ON_ERROR_STOP 1
 set client_min_messages = notice;
 
-create schema if not exists tests;
-grant usage on schema tests to authenticated, anon;
-
-create or replace function tests.act_as(p_user uuid) returns void language plpgsql as $$
-begin
-  perform set_config('request.jwt.claim.sub', coalesce(p_user::text, ''), true);
-  perform set_config('request.jwt.claim.role', case when p_user is null then 'anon' else 'authenticated' end, true);
-  if p_user is null then set local role anon; else set local role authenticated; end if;
-end $$;
-
-create or replace function tests.assert_eq(actual bigint, expected bigint, label text) returns void language plpgsql as $$
-begin
-  if actual is distinct from expected then
-    raise exception 'FALLÓ: % (esperado %, obtenido %)', label, expected, actual;
-  end if;
-  raise notice 'ok: %', label;
-end $$;
-
-create or replace function tests.assert_fails(p_sql text, label text) returns void language plpgsql as $$
-begin
-  begin
-    execute p_sql;
-  exception when others then
-    raise notice 'ok: % (%)', label, sqlerrm;
-    return;
-  end;
-  raise exception 'FALLÓ: % (se esperaba un error)', label;
-end $$;
-
-grant execute on all functions in schema tests to authenticated, anon;
+\ir _helpers.sql
 
 -- ---------------------------------------------------------------------------
 -- Datos de prueba (como superusuario)
@@ -68,9 +39,9 @@ insert into public.weight_records (id, member_id, weight_kg, recorded_at, create
 commit;
 
 -- Perfiles creados por el trigger de alta
-select tests.assert_eq((select count(*) from public.profiles), 4, 'trigger crea un perfil por usuario');
-select tests.assert_eq((select count(*) from public.profiles where display_name = 'carla'), 1, 'nombre por defecto desde el correo');
-select tests.assert_eq((select count(*) from public.profiles where locale = 'en'), 1, 'idioma desde metadatos');
+select tests.assert_eq((select count(*) from public.profiles where id in (select id from auth.users where email like '%@test.local')), 4, 'trigger crea un perfil por usuario');
+select tests.assert_eq((select count(*) from public.profiles where display_name = 'carla' and id in (select id from auth.users where email like '%@test.local')), 1, 'nombre por defecto desde el correo');
+select tests.assert_eq((select count(*) from public.profiles where locale = 'en' and id in (select id from auth.users where email like '%@test.local')), 1, 'idioma desde metadatos');
 
 -- ---------------------------------------------------------------------------
 -- anon no ve nada
@@ -92,7 +63,7 @@ select tests.act_as('00000000-0000-0000-0000-00000000000b');
 select tests.assert_eq((select count(*) from public.weight_records where member_id = '20000000-0000-0000-0000-00000000000b'), 1, 'Beto ve su propio peso');
 select tests.assert_eq((select count(*) from public.weight_records where member_id = '20000000-0000-0000-0000-00000000000c'), 1, 'Beto ve el peso de Carla porque ella lo comparte');
 select tests.assert_eq((select count(*) from public.profiles), 1, 'Beto solo ve su propio perfil completo');
-select tests.assert_eq((select count(*) from public.public_profiles), 3, 'Beto ve nombre y avatar de su grupo, no del extraño');
+select tests.assert_eq((select count(*) from public.get_public_profiles()), 3, 'Beto ve nombre y avatar de su grupo, no del extraño');
 rollback;
 
 begin;

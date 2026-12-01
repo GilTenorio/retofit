@@ -34,6 +34,33 @@ export const routes: Routes = [
     loadChildren: () => import('./features/tabs/tabs.routes').then((m) => m.TABS_ROUTES),
   },
   {
+    path: 'challenges',
+    canActivate: [authGuard],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: '/tabs/challenges' },
+      {
+        path: 'new',
+        loadComponent: () => import('./features/challenges/challenge-form.page').then((m) => m.ChallengeFormPage),
+      },
+      {
+        path: ':id/edit',
+        loadComponent: () => import('./features/challenges/challenge-form.page').then((m) => m.ChallengeFormPage),
+      },
+      {
+        path: ':id',
+        loadComponent: () => import('./features/challenges/challenge-detail.page').then((m) => m.ChallengeDetailPage),
+      },
+    ],
+  },
+  {
+    path: 'join',
+    canActivate: [authGuard],
+    children: [
+      { path: '', loadComponent: () => import('./features/challenges/join.page').then((m) => m.JoinPage) },
+      { path: ':code', loadComponent: () => import('./features/challenges/join.page').then((m) => m.JoinPage) },
+    ],
+  },
+  {
     path: 'log',
     canActivate: [authGuard],
     loadComponent: () => import('./features/progress/log-progress.page').then((m) => m.LogProgressPage),

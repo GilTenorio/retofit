@@ -9,10 +9,6 @@ for f in "$DIR"/migrations/*.sql; do
   echo "→ $(basename "$f")"
   $PSQL -d retofit_test -f "$f"
 done
-if [[ -f "$DIR/seed.sql" ]]; then
-  echo "→ seed.sql"
-  $PSQL -d retofit_test -f "$DIR/seed.sql"
-fi
 for f in "$DIR"/tests/*.test.sql; do
   echo "→ test $(basename "$f")"
   $PSQL -d retofit_test -f "$f"

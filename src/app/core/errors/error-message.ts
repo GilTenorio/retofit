@@ -1,10 +1,35 @@
 /**
  * Traduce errores de Supabase/red a claves de traducción comprensibles para el usuario.
  */
+/**
+ * Mensajes de las funciones SQL (siempre en español) → clave de traducción.
+ * Se comparan fragmentos estables del texto de `raise exception` en supabase/migrations.
+ */
+const DB_MESSAGES: [fragment: string, key: string][] = [
+  ['necesitas iniciar sesión', 'errors.sessionExpired'],
+  ['zona horaria inválida', 'errors.challenge.timezone'],
+  ['fecha de inicio no puede ser anterior', 'errors.challenge.startInPast'],
+  ['al menos 7 días', 'errors.challenge.tooShort'],
+  ['más de un año', 'errors.challenge.tooLong'],
+  ['máximo de 20 retos', 'errors.challenge.tooManyOpen'],
+  ['código no es válido', 'errors.challenge.invalidCode'],
+  ['ya no acepta participantes', 'errors.challenge.closed'],
+  ['ya pasó de la mitad', 'errors.challenge.pastHalfway'],
+  ['te retiró de este reto', 'errors.challenge.removed'],
+  ['ya está lleno', 'errors.challenge.full'],
+  ['no se puede retirar al creador', 'errors.challenge.cannotRemoveOwner'],
+  ['eres el único administrador', 'errors.challenge.lastAdmin'],
+  ['creador del reto siempre es administrador', 'errors.challenge.ownerIsAdmin'],
+  ['no se pueden cambiar después de iniciar', 'errors.challenge.rulesLocked'],
+];
+
 export function errorToMessageKey(error: unknown): string {
   const message = (error as { message?: string } | null)?.message?.toLowerCase() ?? '';
   const code = (error as { code?: string } | null)?.code ?? '';
 
+  for (const [fragment, key] of DB_MESSAGES) {
+    if (message.includes(fragment)) return key;
+  }
   if (typeof navigator !== 'undefined' && !navigator.onLine) return 'errors.offline';
   if (message.includes('invalid login credentials')) return 'errors.invalidCredentials';
   if (message.includes('email not confirmed')) return 'errors.emailNotConfirmed';

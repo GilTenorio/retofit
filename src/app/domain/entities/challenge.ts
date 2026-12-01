@@ -66,3 +66,69 @@ export interface ChallengeMember {
   finalRank: number | null;
   joinedAt: IsoDateTime;
 }
+
+/** Fila de "Mis retos": el reto con mi membresía y conteos. */
+export interface ChallengeSummary {
+  id: Uuid;
+  name: string;
+  description: string;
+  coverUrl: string | null;
+  startDate: LocalDay;
+  endDate: LocalDay;
+  timezone: string;
+  status: ChallengeStatus;
+  rankingCriterion: RankingCriterion;
+  maxParticipants: number;
+  memberCount: number;
+  myMemberId: Uuid;
+  myRole: MemberRole;
+  myStatus: MemberStatus;
+  pendingRequests: number;
+}
+
+export interface ChallengeMemberView {
+  memberId: Uuid;
+  userId: Uuid;
+  displayName: string;
+  avatarUrl: string | null;
+  role: MemberRole;
+  status: MemberStatus;
+  joinedAt: IsoDateTime;
+  totalPoints: number;
+  isMe: boolean;
+}
+
+export interface ChallengePreview {
+  challengeId: Uuid;
+  name: string;
+  description: string;
+  coverUrl: string | null;
+  startDate: LocalDay;
+  endDate: LocalDay;
+  status: ChallengeStatus;
+  memberCount: number;
+  maxParticipants: number;
+  requiresApproval: boolean;
+  ownerName: string | null;
+  alreadyMember: boolean;
+}
+
+export type JoinResult = 'joined' | 'pending' | 'already_member';
+
+/** Datos que captura el formulario de crear/editar reto. */
+export interface ChallengeInput {
+  name: string;
+  description: string;
+  startDate: LocalDay;
+  endDate: LocalDay;
+  timezone: string;
+  maxParticipants: number;
+  requiresApproval: boolean;
+  logFrequency: LogFrequency;
+  weighInWeekday: number | null;
+  rankingCriterion: RankingCriterion;
+  modes: ChallengeMode[];
+  rules: string;
+  pointsConfig: PointsConfig;
+  allowWeightSharing: boolean;
+}

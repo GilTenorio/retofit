@@ -1,6 +1,6 @@
 {
   "name": "retofit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "scripts": {
     "env": "node scripts/generate-env.mjs",
     "prestart": "npm run env",
